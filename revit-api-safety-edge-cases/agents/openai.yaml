@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revit API Safety Edge Cases"
+  short_description: "Edge-case guardrails for Revit API work"
+  default_prompt: "Use $revit-api-safety-edge-cases to audit a Revit add-in for user mistakes, API crashes, and unsafe edge cases."

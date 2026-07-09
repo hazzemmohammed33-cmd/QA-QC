@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revit Add-in Architecture"
+  short_description: "Clean architecture for Revit add-ins"
+  default_prompt: "Use $revit-addin-architecture to design a clean Revit add-in architecture before coding."

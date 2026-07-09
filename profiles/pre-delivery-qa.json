@@ -1,0 +1,67 @@
+{
+  "id": "pre-delivery-qa",
+  "name": "Pre-Delivery QA",
+  "description": "Stricter checks for model handover and documentation readiness.",
+  "scoreWeights": {
+    "errorWeight": 12,
+    "warningWeight": 4,
+    "infoWeight": 1
+  },
+  "rules": [
+    {
+      "id": "delivery-room-department-required",
+      "name": "Room department required",
+      "categoryFilter": "Rooms",
+      "parameterName": "Department",
+      "operator": "NotEmpty",
+      "severity": "Error",
+      "message": "Room Department is required for handover.",
+      "fixSuggestion": "Assign Department from the approved department list.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "delivery-room-finish-required",
+      "name": "Room finish required",
+      "categoryFilter": "Rooms",
+      "parameterName": "Finish",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Room Finish should be populated for delivery.",
+      "fixSuggestion": "Fill finish data or mark as N/A after review.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "delivery-sheet-name-required",
+      "name": "Sheet name required",
+      "categoryFilter": "Sheets",
+      "parameterName": "Sheet Name",
+      "operator": "NotEmpty",
+      "severity": "Error",
+      "message": "Sheet Name is required for delivery.",
+      "fixSuggestion": "Fill the sheet name.",
+      "assignedDiscipline": "Documentation"
+    },
+    {
+      "id": "delivery-cobie-type-category",
+      "name": "COBie type category required",
+      "categoryFilter": "Assets",
+      "parameterName": "COBie Type Category",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "COBie Type Category is required for maintainable assets.",
+      "fixSuggestion": "Fill COBie type category according to the delivery matrix.",
+      "assignedDiscipline": "ManagementReview"
+    },
+    {
+      "id": "delivery-asset-tag-required",
+      "name": "Asset tag required",
+      "categoryFilter": "Assets",
+      "parameterName": "Asset Tag",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Asset Tag is required for deliverable assets.",
+      "fixSuggestion": "Assign the approved asset tag.",
+      "assignedDiscipline": "ManagementReview"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revit WPF WebView2 UI"
+  short_description: "WPF, MVVM, WebView2, ExternalEvent UI"
+  default_prompt: "Use $revit-wpf-webview2-ui to design or implement a clean WPF and WebView2 UI for a Revit add-in."

@@ -1,0 +1,21 @@
+{
+  "feature": "parameter-heavy-revit-tool",
+  "parameters": [
+    {
+      "name": "Mark",
+      "identity": {
+        "builtInParameter": "ALL_MODEL_MARK",
+        "sharedParameterGuid": null,
+        "displayNameFallback": "Mark"
+      },
+      "categories": ["Doors"],
+      "source": "Instance",
+      "direction": "ReadWrite",
+      "required": true,
+      "conversion": "TrimText",
+      "missingBehavior": "Report",
+      "readOnlyBehavior": "SkipAndReport"
+    }
+  ]
+}
+

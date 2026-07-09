@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>BIM QA/QC Inspector</Name>
+    <Assembly>D:\QA-Revit2024 plugin\src\BimQaQc.RevitAddin\bin\Debug\net48\BimQaQc.RevitAddin.dll</Assembly>
+    <AddInId>6F3C6F88-EC66-4CB4-80D8-8E2E3E0AB3A7</AddInId>
+    <FullClassName>BimQaQc.RevitAddin.App</FullClassName>
+    <VendorId>BQQC</VendorId>
+    <VendorDescription>BIM QA/QC Inspector</VendorDescription>
+  </AddIn>
+  <AddIn Type="Command">
+    <Text>Open Inspector</Text>
+    <Description>Open the BIM QA/QC Inspector window.</Description>
+    <Assembly>D:\QA-Revit2024 plugin\src\BimQaQc.RevitAddin\bin\Debug\net48\BimQaQc.RevitAddin.dll</Assembly>
+    <AddInId>07FE54F7-11C0-4C69-8F7B-3847DE7C2F38</AddInId>
+    <FullClassName>BimQaQc.RevitAddin.Commands.ShowQaPanelCommand</FullClassName>
+    <VendorId>BQQC</VendorId>
+    <VendorDescription>BIM QA/QC Inspector</VendorDescription>
+  </AddIn>
+</RevitAddIns>

@@ -1,0 +1,66 @@
+{
+  "id": "ifc-export-qa",
+  "name": "IFC Export QA",
+  "description": "Checks for IFC export readiness and classification completeness.",
+  "scoreWeights": {
+    "errorWeight": 10,
+    "warningWeight": 3,
+    "infoWeight": 1
+  },
+  "rules": [
+    {
+      "id": "ifc-export-as-required",
+      "name": "IFC Export As required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "IFC Export As",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "IFC Export As should be populated for export-critical elements.",
+      "fixSuggestion": "Set IFC Export As according to the IFC mapping table.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "ifc-predefined-type-required",
+      "name": "IFC predefined type required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "IFC Predefined Type",
+      "operator": "NotEmpty",
+      "severity": "Info",
+      "message": "IFC Predefined Type should be populated where applicable.",
+      "fixSuggestion": "Fill IFC Predefined Type from the approved IFC mapping.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "ifc-classification-required",
+      "name": "Classification code required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "Classification Code",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Classification Code should be populated before IFC export.",
+      "fixSuggestion": "Assign the classification code from the project classification system.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "ifc-export-type-allowed",
+      "name": "IFC export type allowed values",
+      "categoryFilter": "Model Elements",
+      "parameterName": "IFC Export Type",
+      "operator": "InAllowedValues",
+      "allowedValues": [
+        "IfcWall",
+        "IfcDoor",
+        "IfcWindow",
+        "IfcSlab",
+        "IfcBeam",
+        "IfcColumn",
+        "IfcFlowTerminal",
+        "IfcDistributionElement"
+      ],
+      "severity": "Info",
+      "message": "IFC Export Type should use an approved IFC class.",
+      "fixSuggestion": "Select an approved IFC class from the mapping table.",
+      "assignedDiscipline": "BimCoordination"
+    }
+  ]
+}

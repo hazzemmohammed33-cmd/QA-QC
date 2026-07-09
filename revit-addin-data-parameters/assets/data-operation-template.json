@@ -1,0 +1,26 @@
+{
+  "id": "general-data-operation",
+  "name": "General Data Operation",
+  "operationType": "Export",
+  "scope": {
+    "categories": [],
+    "includeTypes": false,
+    "includeInstances": true,
+    "includeLinkedModels": false
+  },
+  "matching": {
+    "key": "UniqueId",
+    "fallbackKeys": [],
+    "allowDuplicates": false
+  },
+  "conflicts": {
+    "onMissingElement": "SkipAndReport",
+    "onMissingParameter": "SkipFieldAndReport",
+    "onReadOnlyParameter": "SkipFieldAndReport",
+    "onDuplicateKey": "StopOperation"
+  },
+  "preview": {
+    "requiredBeforeWrite": true,
+    "showOldAndNewValues": true
+  }
+}

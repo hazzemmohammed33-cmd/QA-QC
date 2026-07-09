@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل BIM QA/QC Inspector</title>
+  <style>
+    :root {
+      --primary: #0696D7;
+      --primary-dark: #007CB3;
+      --surface: #F6FAFF;
+      --panel: #FFFFFF;
+      --text: #171C20;
+      --muted: #3F4850;
+      --outline: #BEC8D1;
+      --soft: #EAEEF4;
+      --error: #BA1A1A;
+      --warning: #AD6200;
+      --success: #2E7D32;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    header {
+      background: #17212b;
+      color: #fff;
+      padding: 28px 34px;
+      border-bottom: 5px solid var(--primary);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 1000px;
+      color: #d8e6ef;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    nav {
+      background: var(--panel);
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    nav a {
+      display: inline-block;
+      margin: 4px 0 4px 14px;
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 22px;
+      margin: 18px 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      color: #0f2533;
+      font-size: 23px;
+      border-bottom: 1px solid var(--soft);
+      padding-bottom: 8px;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      color: #17394d;
+      font-size: 18px;
+    }
+
+    h4 {
+      margin: 14px 0 6px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    p { margin: 8px 0; }
+
+    ul, ol { margin-top: 8px; padding-right: 24px; }
+
+    li { margin: 5px 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      background: #fff;
+      direction: rtl;
+    }
+
+    th, td {
+      border: 1px solid var(--outline);
+      padding: 9px 10px;
+      vertical-align: top;
+      text-align: right;
+    }
+
+    th {
+      background: var(--soft);
+      color: #21323d;
+      font-weight: 700;
+    }
+
+    code {
+      direction: ltr;
+      unicode-bidi: embed;
+      background: #eef3f7;
+      border: 1px solid #d4dde5;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: #fbfdff;
+      border: 1px solid var(--outline);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+      border: 1px solid transparent;
+    }
+
+    .tag.done { background: #eaf7ee; color: var(--success); border-color: #b9dfc3; }
+    .tag.partial { background: #fff7e8; color: var(--warning); border-color: #efd09a; }
+    .tag.note { background: #eaf6fc; color: var(--primary-dark); border-color: #b9dff2; }
+    .tag.risk { background: #fceeee; color: var(--error); border-color: #efb5b5; }
+
+    .callout {
+      border-right: 5px solid var(--primary);
+      background: #eaf6fc;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 12px 0;
+    }
+
+    .warning {
+      border-right-color: var(--warning);
+      background: #fff7e8;
+    }
+
+    .danger {
+      border-right-color: var(--error);
+      background: #fceeee;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .ltr {
+      direction: ltr;
+      text-align: left;
+    }
+
+    footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      color: var(--muted);
+      padding: 0 24px 28px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>دليل إضافة BIM QA/QC Inspector لريفيت 2024</h1>
+    <p>
+      هذا الملف يشرح الإضافة كما هي منفذة في ملفات المشروع الحالية: وظيفتها، التابات، الأزرار، طريقة الفحص، المخرجات،
+      حدود التنفيذ الحالية، ومعنى ملف IFC Export QA.
+    </p>
+  </header>
+
+  <main>
+    <nav aria-label="الفهرس">
+      <strong>الفهرس:</strong>
+      <a href="#overview">الفكرة العامة</a>
+      <a href="#startup">الظهور داخل Revit</a>
+      <a href="#ui">التابات والواجهة</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#issues">Issues</a>
+      <a href="#rules">Rule Builder</a>
+      <a href="#scan">آلية الفحص</a>
+      <a href="#profiles">Profiles</a>
+      <a href="#ifc">IFC Export QA</a>
+      <a href="#outputs">المخرجات</a>
+      <a href="#autofix">Auto-Fix</a>
+      <a href="#status">حالة التنفيذ الحالية</a>
+    </nav>
+
+    <section id="overview">
+      <h2>1. الفكرة العامة</h2>
+      <p>
+        <strong>BIM QA/QC Inspector</strong> هي إضافة لريفيت 2024 هدفها فحص موديل Revit ضد مجموعة قواعد QA/QC مكتوبة في ملفات JSON.
+        الإضافة تجمع بيانات العناصر من الموديل، تقارنها بالقواعد، ثم تعرض النتائج في Dashboard وIssues table، وتسمح بالتصدير إلى CSV أو HTML.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>ما الذي تفحصه؟</h3>
+          <p>البارامترات، أسماء الشيتات والفيوهات، بيانات الغرف، بيانات الأبواب والشبابيك، Worksets، Levels، بيانات COBie، وبيانات IFC readiness حسب profile الفحص.</p>
+        </div>
+        <div class="card">
+          <h3>كيف تعمل؟</h3>
+          <p>تستخدم <code>ExternalEvent</code> حتى تتم كل عمليات Revit API بأمان من داخل Revit، بينما واجهة WPF تبقى modeless window.</p>
+        </div>
+        <div class="card">
+          <h3>ما الناتج؟</h3>
+          <p>قائمة Issues، ملخص Severity، Category Breakdown، Scan history JSON، CSV report، HTML report، وLog للأخطاء.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="startup">
+      <h2>2. الظهور داخل Revit</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>المكان في Revit</th>
+            <th>المسؤولية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Ribbon Tab</td>
+            <td><code>BIM QA/QC</code></td>
+            <td>تاب رئيسية تظهر في شريط Revit.</td>
+          </tr>
+          <tr>
+            <td>Ribbon Panel</td>
+            <td><code>Inspector</code></td>
+            <td>Panel داخل التاب يحتوي زر فتح الإضافة.</td>
+          </tr>
+          <tr>
+            <td>Open Inspector</td>
+            <td>زر داخل Panel</td>
+            <td>يفتح نافذة WPF باسم <code>BIM QA/QC Inspector</code> أو يجلبها للأمام لو مفتوحة بالفعل.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        الزر يكون متاحًا عند وجود Project Document مفتوح. الإضافة تمنع Family Documents لأنها مصممة لفحص مشاريع كاملة.
+      </p>
+      <p class="small">
+        ملفات التنفيذ: <code>RibbonBuilder.cs</code>، <code>ShowQaPanelCommand.cs</code>، <code>ProjectDocumentAvailability.cs</code>، <code>App.cs</code>.
+      </p>
+    </section>
+
+    <section id="ui">
+      <h2>3. هيكل الواجهة والتابات</h2>
+      <p>
+        النافذة الرئيسية هي WPF modeless window. اليسار Sidebar يحتوي عناصر تنقل. كل عنصر له حرف كأيقونة داخلية.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>التاب في Sidebar</th>
+            <th>الوصف الظاهر في الكود</th>
+            <th>الشاشة الحالية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Dashboard</td>
+            <td>Model health overview and scan summary</td>
+            <td>يفتح DashboardView.</td>
+          </tr>
+          <tr>
+            <td>Run Scan</td>
+            <td>Choose a profile and scan scope</td>
+            <td>حاليًا يوجه لنفس Dashboard، لأن أدوات Run Scan موجودة أعلى Dashboard.</td>
+          </tr>
+          <tr>
+            <td>Issues</td>
+            <td>Review and navigate QA/QC findings</td>
+            <td>يفتح IssuesView بعد وجود نتائج scan.</td>
+          </tr>
+          <tr>
+            <td>Rules</td>
+            <td>Build and validate inspection rules</td>
+            <td>يفتح RuleBuilderView.</td>
+          </tr>
+          <tr>
+            <td>Settings</td>
+            <td>Profiles, storage, and add-in options</td>
+            <td>حاليًا ليس له شاشة مستقلة، ويرجع للـ Dashboard بسبب منطق <code>ActiveContent</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>ملاحظة تنفيذية:</strong>
+        يوجد enum باسم <code>InspectorViewKind.Settings</code> و navigation item باسم Settings، لكن لا يوجد <code>SettingsView.xaml</code> منفذ حاليًا.
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <h2>4. Dashboard: ماذا تعرض وماذا تفعل؟</h2>
+      <p>
+        Dashboard هي شاشة التشغيل الأساسية. منها تختار نوع الفحص، تشغل scan، ترى ملخص الصحة العامة، وتشاهد ملخص النتائج.
+      </p>
+
+      <h3>أزرار وأدوات Dashboard</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>العنصر</th>
+            <th>المسؤولية</th>
+            <th>ملاحظات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Profile dropdown</td>
+            <td>اختيار QA profile مثل General Model QA أو IFC Export QA.</td>
+            <td>في واجهة Dashboard الحالية تأتي من default profiles داخل ViewModel.</td>
+          </tr>
+          <tr>
+            <td>Scan Scope dropdown</td>
+            <td>اختيار نطاق الفحص: WholeModel، SelectedCategories، CurrentSelection.</td>
+            <td>WholeModel يفحص كل عناصر الموديل غير الأنواع. CurrentSelection يفحص العناصر المحددة في Revit.</td>
+          </tr>
+          <tr>
+            <td>Run Scan</td>
+            <td>يرسل <code>RunScanRequest</code> إلى Revit عبر ExternalEvent.</td>
+            <td>أثناء التشغيل يظهر progress overlay وزر Cancel.</td>
+          </tr>
+          <tr>
+            <td>CSV</td>
+            <td>يصدر التقرير الحالي إلى ملف CSV بعد وجود scan result.</td>
+            <td>يفتح Save File Dialog ثم يكتب الملف.</td>
+          </tr>
+          <tr>
+            <td>HTML</td>
+            <td>يصدر تقرير HTML self-contained بنفس ألوان التصميم.</td>
+            <td>بعد الحفظ يحاول فتح HTML تلقائيًا.</td>
+          </tr>
+          <tr>
+            <td>Cancel داخل ProgressPanel</td>
+            <td>يطلب إلغاء الفحص.</td>
+            <td>الإلغاء يتم بين batches أثناء جمع العناصر.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>البيانات المعروضة في Dashboard</h3>
+      <div class="grid">
+        <div class="card">
+          <h4>Score Cards</h4>
+          <p>Overall Model Health، Data Completeness، Naming Compliance، Documentation Readiness، Delivery Readiness.</p>
+          <p class="small">في التنفيذ الحالي قيمها تأتي من <code>ScanResult.HealthScore</code>. لا يوجد calculator فعلي يغيرها أثناء RuleEngine، لذلك قد تبقى 100 افتراضيًا إلا إذا تم تمرير score محسوب من مصدر آخر.</p>
+        </div>
+        <div class="card">
+          <h4>Severity Summary</h4>
+          <p>يعرض عدد Errors وWarnings وInfo بناء على قائمة issues الناتجة.</p>
+        </div>
+        <div class="card">
+          <h4>Category Breakdown</h4>
+          <p>يعرض عدد المشاكل لكل category. لو لم توجد category scores، يبني breakdown من issues نفسها.</p>
+        </div>
+        <div class="card">
+          <h4>Before / After</h4>
+          <p>يظهر بعد وجود scan سابق لنفس المشروع، ويعرض Previous، Current، Fixed، New، Remaining، Score Delta.</p>
+        </div>
+        <div class="card">
+          <h4>Recent Critical Issues</h4>
+          <p>يعرض آخر أو أهم 5 مشاكل مرتبة حسب severity ثم التاريخ.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="issues">
+      <h2>5. Issues: مراجعة المشاكل والتنقل داخل Revit</h2>
+      <p>
+        شاشة Issues تعرض كل المشاكل الناتجة من آخر scan في جدول قابل للفلترة، ومعها panel تفصيلي للمشكلة المحددة.
+      </p>
+
+      <h3>الفلاتر</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>فلتر</th>
+            <th>ماذا يفعل؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Severity</td><td>يعرض All أو Error أو Warning أو Info.</td></tr>
+          <tr><td>Status</td><td>يعرض All أو Open أو InProgress أو Resolved أو Ignored أو AcceptedRisk.</td></tr>
+          <tr><td>Category</td><td>يفلتر حسب Category الناتجة من عنصر Revit.</td></tr>
+          <tr><td>Discipline</td><td>يفلتر حسب التخصص المسؤول: Architecture، Structure، Mechanical، Electrical، Plumbing، BIM Coordination، Documentation، Management Review.</td></tr>
+          <tr><td>Search</td><td>يبحث في العنوان، الرسالة، Category، Family، Type، Parameter، ElementId.</td></tr>
+          <tr><td>Clear Filters</td><td>يرجع كل الفلاتر إلى All ويمسح البحث.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>أعمدة جدول Issues</h3>
+      <p>
+        الجدول يعرض: Severity، Title، Category، Element ID، Parameter، Status، Discipline، Actions.
+      </p>
+
+      <h3>أزرار Actions داخل الجدول أو Detail Panel</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الزر</th>
+            <th>المسؤولية</th>
+            <th>نوع العملية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>S أو Select</td>
+            <td>يحدد عنصر Revit المرتبط بالمشكلة.</td>
+            <td><code>SelectElementRequest</code></td>
+          </tr>
+          <tr>
+            <td>Z أو Zoom</td>
+            <td>يعمل Zoom للعنصر داخل Revit باستخدام <code>UIDocument.ShowElements</code>.</td>
+            <td><code>ZoomToElementRequest</code></td>
+          </tr>
+          <tr>
+            <td>ID أو Copy ID</td>
+            <td>ينسخ ElementId إلى Clipboard.</td>
+            <td>عملية UI محلية.</td>
+          </tr>
+          <tr>
+            <td>Save status</td>
+            <td>يغير حالة المشكلة المحددة داخل الواجهة.</td>
+            <td>حاليًا تحديث داخل الذاكرة، وليس موصولًا بشكل كامل بتخزين status repository.</td>
+          </tr>
+          <tr>
+            <td>Save Note</td>
+            <td>يحفظ ملاحظة على المشكلة المحددة داخل ViewModel.</td>
+            <td>حاليًا تحديث داخل الذاكرة.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Batch Actions</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الزر</th>
+            <th>ماذا يفعل؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Select All</td>
+            <td>يحدد كل المشاكل الظاهرة بعد الفلترة.</td>
+          </tr>
+          <tr>
+            <td>Apply Auto-Fix</td>
+            <td>يبني preview للمشاكل المحددة التي لها fix suggestion، يفتح Auto-Fix Preview، ثم يرسل <code>ApplyFixRequest</code>.</td>
+          </tr>
+          <tr>
+            <td>Export Selection</td>
+            <td><span class="tag partial">مخطط</span> حاليًا يعرض رسالة أن Export selection planned for a future phase.</td>
+          </tr>
+          <tr>
+            <td>CSV / HTML</td>
+            <td>ينفذ Export للتقرير العام الحالي، وليس فقط selection.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Issue Detail Panel</h3>
+      <p>
+        يعرض Title، Severity، Parameter، ElementId، UniqueId، Category، Family، Type، Level، Workset، RuleId، Message، FixSuggestion، Status editor، NoteText.
+      </p>
+    </section>
+
+    <section id="rules">
+      <h2>6. Rule Builder: بناء وتعديل قواعد الفحص</h2>
+      <p>
+        Rule Builder يسمح بتعديل profiles وقواعد QA بدون فتح JSON يدويًا. القاعدة المحفوظة تتحول إلى <code>RuleDefinition</code> وتتحفظ في ملفات profile JSON داخل مجلد المستخدم.
+      </p>
+
+      <h3>أجزاء الشاشة</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الجزء</th>
+            <th>ماذا يفعل؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Profile selector</td>
+            <td>اختيار profile لتعديله.</td>
+          </tr>
+          <tr>
+            <td>Existing Rules</td>
+            <td>جدول يعرض Name، Category، Condition، Severity للقواعد الحالية.</td>
+          </tr>
+          <tr>
+            <td>Rule form</td>
+            <td>نموذج إدخال Rule Name، Category، Parameter، Condition، Expected Value، Allowed Values، Severity، Assigned Discipline، Message، Fix Suggestion.</td>
+          </tr>
+          <tr>
+            <td>Validation</td>
+            <td>يعرض أخطاء الإدخال مثل نقص اسم القاعدة أو parameter أو expected value.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>أزرار Rule Builder</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الزر</th>
+            <th>المسؤولية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>New Rule</td>
+            <td>يفتح draft جديد لقاعدة جديدة.</td>
+          </tr>
+          <tr>
+            <td>Save Rule</td>
+            <td>يتحقق من القاعدة ثم يحفظ profile في <code>%AppData%\BimQaQc\Profiles</code>.</td>
+          </tr>
+          <tr>
+            <td>Test Rule</td>
+            <td>ينشئ temporary profile بقاعدة واحدة ويرسل <code>TestRuleRequest</code> لفحص الموديل الحالي dry run.</td>
+          </tr>
+          <tr>
+            <td>Delete Rule</td>
+            <td>يحذف القاعدة من profile بشرط ألا يصبح profile بلا قواعد.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>أنواع الشروط المتاحة</h3>
+      <p>
+        <code>NotEmpty</code>، <code>Equals</code>، <code>NotEquals</code>، <code>Contains</code>، <code>StartsWith</code>، <code>RegexMatch</code>،
+        <code>InAllowedValues</code>، <code>NumericGreaterThan</code>، <code>NumericLessThan</code>.
+      </p>
+    </section>
+
+    <section id="scan">
+      <h2>7. آلية الفحص داخليًا</h2>
+      <ol>
+        <li>المستخدم يختار profile وscope ويضغط Run Scan.</li>
+        <li>Dashboard يرسل <code>RunScanRequest</code> إلى <code>RevitRequestDispatcher</code>.</li>
+        <li>Revit ينفذ request من داخل <code>ExternalEvent</code>.</li>
+        <li><code>ElementSnapshotCollector</code> يجمع عناصر Revit حسب النطاق المحدد.</li>
+        <li>يقرأ parameters من instance، وإذا كانت ناقصة يحاول type fallback للقواعد المطلوبة.</li>
+        <li>يضيف metadata مثل Name، Family Name، Type Name، Level، Workset.</li>
+        <li><code>RuleEngine</code> يطبق قواعد profile على snapshots.</li>
+        <li>ينتج <code>ScanResult</code> يحتوي issues، عدد العناصر، مدة الفحص، profile، scope.</li>
+        <li>Dashboard يحدث الملخص، ويرسل issues إلى IssuesView.</li>
+        <li>Scan history يحفظ النتيجة JSON ويقارنها بآخر scan لنفس المشروع.</li>
+      </ol>
+
+      <h3>نطاقات الفحص</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Scope</th>
+            <th>المعنى</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>WholeModel</td><td>كل العناصر غير Element Types.</td></tr>
+          <tr><td>SelectedCategories</td><td>العناصر داخل categories محددة، إذا تم تمرير قائمة categories.</td></tr>
+          <tr><td>CurrentSelection</td><td>العناصر المحددة حاليًا في Revit.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Categories التي يعرفها الكود</h3>
+      <p>
+        Doors، Windows، Walls، Rooms، Sheets، Views، Levels، Families/Generic Models، Structural Framing، Structural Columns،
+        Mechanical Equipment، Electrical Equipment، MEP Elements، Assets. وأي category غير معرفة لا تضيف فلتر built-in محدد.
+      </p>
+
+      <h3>إدارة الأداء</h3>
+      <p>
+        التجميع يتم على batches حجمها 500 عنصر، ويرسل progress بعد كل batch. الإلغاء يتم بين batches وبين العناصر.
+      </p>
+    </section>
+
+    <section id="profiles">
+      <h2>8. Profiles الموجودة</h2>
+      <p>
+        الـ Profile هو ملف JSON يحتوي rules وscore weights. الملفات الافتراضية موجودة في <code>profiles/</code> ويتم نسخها إلى <code>%AppData%\BimQaQc\Profiles</code>.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Profile</th>
+            <th>الغرض</th>
+            <th>أمثلة قواعد</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>General Model QA</td>
+            <td>فحص عام يومي للموديل.</td>
+            <td>Door Mark، Window Mark، Room Number، Room Name، Room Department، Sheet Number format، View Name format، Fire Rating، Type Name، Level، Workset.</td>
+          </tr>
+          <tr>
+            <td>Pre-Delivery QA</td>
+            <td>فحص أكثر صرامة قبل تسليم الموديل.</td>
+            <td>Room Department، Room Finish، Sheet Name، COBie Type Category، Asset Tag.</td>
+          </tr>
+          <tr>
+            <td>Coordination QA</td>
+            <td>فحص تنسيقي بين التخصصات.</td>
+            <td>MEP System Name، Structural Mark، Model Workset، Coordination View Name format.</td>
+          </tr>
+          <tr>
+            <td>IFC Export QA</td>
+            <td>فحص جاهزية بيانات IFC قبل التصدير.</td>
+            <td>IFC Export As، IFC Predefined Type، Classification Code، IFC Export Type allowed values.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="ifc">
+      <h2>9. ما هو IFC Export QA؟</h2>
+      <div class="callout warning">
+        <strong>مهم:</strong>
+        <code>IFC Export QA</code> ليس زر تصدير IFC ولا ينشئ ملف IFC. هو profile فحص يتحقق أن العناصر لديها بيانات IFC المطلوبة قبل أن تستخدم أداة IFC Export في Revit أو workflow خارجي.
+      </div>
+      <p>
+        هذا profile يفحص أن عناصر الموديل تحتوي على:
+      </p>
+      <ul>
+        <li><code>IFC Export As</code>: يجب ألا يكون فارغًا للعناصر المهمة للتصدير.</li>
+        <li><code>IFC Predefined Type</code>: يفضل تعبئته حيث ينطبق.</li>
+        <li><code>Classification Code</code>: مطلوب قبل IFC export حسب نظام التصنيف في المشروع.</li>
+        <li><code>IFC Export Type</code>: يجب أن يكون ضمن قيم معتمدة مثل <code>IfcWall</code>، <code>IfcDoor</code>، <code>IfcWindow</code>، <code>IfcSlab</code>، <code>IfcBeam</code>، <code>IfcColumn</code>، <code>IfcFlowTerminal</code>، <code>IfcDistributionElement</code>.</li>
+      </ul>
+      <p>
+        النتيجة تكون Issues وReport يوضحان العناصر الناقصة أو القيم غير المعتمدة، حتى يصلحها فريق BIM قبل تصدير IFC من Revit.
+      </p>
+    </section>
+
+    <section id="outputs">
+      <h2>10. المخرجات التي تنتجها الإضافة</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>المخرج</th>
+            <th>الامتداد أو المكان</th>
+            <th>المحتوى</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Issues داخل الواجهة</td>
+            <td>داخل WPF window</td>
+            <td>Severity، Title، Category، ElementId، UniqueId، Family، Type، Parameter، Status، Discipline، Message، FixSuggestion.</td>
+          </tr>
+          <tr>
+            <td>CSV Report</td>
+            <td><code>.csv</code></td>
+            <td>جدول issue list بالأعمدة: Severity، Title، Category، ElementId، UniqueId، Family، Type، Parameter، Status، Discipline، Message، FixSuggestion.</td>
+          </tr>
+          <tr>
+            <td>HTML Report</td>
+            <td><code>.html</code></td>
+            <td>تقرير self-contained به metadata، Model Health، Severity Summary، Category Summary، Issue List.</td>
+          </tr>
+          <tr>
+            <td>Scan History</td>
+            <td><code>%AppData%\BimQaQc\History\{ProjectGuid}\*.json</code></td>
+            <td>نتائج scan محفوظة للمقارنة بين الفحوصات.</td>
+          </tr>
+          <tr>
+            <td>Profiles</td>
+            <td><code>%AppData%\BimQaQc\Profiles\*.json</code></td>
+            <td>قواعد QA/QC، ويمكن تعديلها من Rule Builder.</td>
+          </tr>
+          <tr>
+            <td>Logs</td>
+            <td><code>%AppData%\BimQaQc\Logs\addin.log</code></td>
+            <td>تفاصيل أخطاء فتح الإضافة أو exceptions التي يتم التقاطها.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>ما الذي لا تخرجه الإضافة حاليًا؟</h3>
+      <ul>
+        <li>لا تصدر IFC file.</li>
+        <li>لا تصدر BCF أو PDF.</li>
+        <li>Export Selection في Issues مخطط ولم يكتمل كملف منفصل.</li>
+      </ul>
+    </section>
+
+    <section id="autofix">
+      <h2>11. Auto-Fix: ماذا يفعل وما حدوده؟</h2>
+      <p>
+        Auto-Fix مخصص لتعديلات آمنة ومحدودة على text parameters فقط. المستخدم يحدد issues، ثم يضغط Apply Auto-Fix، فتظهر نافذة Preview قبل أي كتابة في الموديل.
+      </p>
+
+      <h3>Auto-Fix Preview</h3>
+      <p>
+        النافذة تعرض Issue، Element، Parameter، Old Value، New Value، Fix. وتعرض تحذيرًا أن التغييرات ستعدل موديل Revit ويمكن الرجوع عنها من Undo.
+      </p>
+
+      <h3>Confirm / Cancel</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الزر</th>
+            <th>النتيجة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Cancel</td><td>يغلق preview ولا يرسل أي request إلى Revit.</td></tr>
+          <tr><td>Confirm</td><td>يرسل <code>ApplyFixRequest</code> إلى Revit.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>حماية الكتابة داخل Revit</h3>
+      <ul>
+        <li>يتأكد أن الملف Project وليس Family.</li>
+        <li>يرفض المستند read-only.</li>
+        <li>يتحقق أن العنصر ما زال موجودًا لحظة التطبيق.</li>
+        <li>يتحقق من Worksharing، ويرفض العناصر المملوكة لمستخدم آخر.</li>
+        <li>يكتب فقط في parameter واحد واضح وغير read-only.</li>
+        <li>يدعم text parameters فقط في هذا الإصدار.</li>
+        <li>يراجع Old Value حتى لا يكتب فوق قيمة تغيرت بعد preview.</li>
+        <li>يستخدم <code>TransactionGroup("BIM QA/QC Auto-Fix")</code> لتجميع العملية في Undo واحد عند نجاح تطبيقات.</li>
+      </ul>
+
+      <div class="callout warning">
+        <strong>حد مهم:</strong>
+        رغم وجود classes مثل TrimSpacesFixProvider وCasingFixProvider وDefaultValueFixProvider في Core، مسار Issues الحالي يبني preview بشكل مبسط من fix suggestion ويحاول استنتاج default value، لذلك auto-fix في الواجهة الحالية محدود وليس محرك fixes كامل لكل السيناريوهات.
+      </div>
+    </section>
+
+    <section id="status">
+      <h2>12. حالة التنفيذ الحالية: ما المكتمل وما الجزئي؟</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>الجزء</th>
+            <th>الحالة</th>
+            <th>التفاصيل</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Ribbon + Open Inspector</td>
+            <td><span class="tag done">منفذ</span></td>
+            <td>Tab وPanel وButton وmanifest موجودة.</td>
+          </tr>
+          <tr>
+            <td>WPF Shell</td>
+            <td><span class="tag done">منفذ</span></td>
+            <td>MainWindow + Sidebar + Dashboard/Issues/RuleBuilder views.</td>
+          </tr>
+          <tr>
+            <td>Run Scan</td>
+            <td><span class="tag done">منفذ</span></td>
+            <td>يجمع snapshots ويطبق rules ويرجع ScanResult.</td>
+          </tr>
+          <tr>
+            <td>Dashboard</td>
+            <td><span class="tag partial">منفذ جزئيًا</span></td>
+            <td>الواجهة والملخصات موجودة، لكن score calculator الفعلي غير ظاهر في الكود، لذلك scores قد تبقى 100 افتراضيًا.</td>
+          </tr>
+          <tr>
+            <td>Issues Navigator</td>
+            <td><span class="tag done">منفذ</span></td>
+            <td>فلترة، عرض تفاصيل، select، zoom، copy ID.</td>
+          </tr>
+          <tr>
+            <td>Issue status and notes persistence</td>
+            <td><span class="tag partial">جزئي</span></td>
+            <td>Repository موجود، لكن ViewModel الحالي يحدث status/note داخل الذاكرة فقط.</td>
+          </tr>
+          <tr>
+            <td>CSV / HTML Export</td>
+            <td><span class="tag done">منفذ</span></td>
+            <td>من MainViewModel مباشرة بعد scan. <code>ExportReportRequest</code> نفسه ما زال يرجع unavailable.</td>
+          </tr>
+          <tr>
+            <td>Rule Builder</td>
+            <td><span class="tag done">منفذ</span></td>
+            <td>إنشاء، تعديل، حذف، حفظ profile، Test Rule dry run.</td>
+          </tr>
+          <tr>
+            <td>Auto-Fix</td>
+            <td><span class="tag partial">محدود</span></td>
+            <td>Preview + Confirm + TransactionGroup موجودة، لكنها تدعم text parameters فقط وبناء preview من الواجهة مبسط.</td>
+          </tr>
+          <tr>
+            <td>Settings tab</td>
+            <td><span class="tag risk">غير منفذ كشاشة مستقلة</span></td>
+            <td>موجود كعنصر navigation فقط.</td>
+          </tr>
+          <tr>
+            <td>IFC Export</td>
+            <td><span class="tag note">QA profile فقط</span></td>
+            <td>لا يوجد أمر يصدر IFC file. الموجود هو IFC Export QA readiness profile.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="sources">
+      <h2>13. الملفات التي بُني عليها هذا الدليل</h2>
+      <ul>
+        <li><code>src/BimQaQc.RevitAddin/Ribbon/RibbonBuilder.cs</code></li>
+        <li><code>src/BimQaQc.RevitAddin/Commands/ShowQaPanelCommand.cs</code></li>
+        <li><code>src/BimQaQc.RevitAddin/UI/MainWindow.xaml</code></li>
+        <li><code>src/BimQaQc.RevitAddin/UI/DashboardView.xaml</code> و <code>DashboardViewModel.cs</code></li>
+        <li><code>src/BimQaQc.RevitAddin/UI/IssuesView.xaml</code> و <code>IssuesViewModel.cs</code></li>
+        <li><code>src/BimQaQc.RevitAddin/UI/RuleBuilderView.xaml</code> و <code>RuleBuilderViewModel.cs</code></li>
+        <li><code>src/BimQaQc.RevitAddin/ExternalEvents/Requests/*.cs</code></li>
+        <li><code>src/BimQaQc.Core/Rules/*.cs</code></li>
+        <li><code>src/BimQaQc.Core/Reports/*.cs</code></li>
+        <li><code>src/BimQaQc.Core/Fixes/*.cs</code></li>
+        <li><code>profiles/*.json</code></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    تم توليد هذا الدليل من الكود الحالي للمشروع. أي تغيير لاحق في الواجهة أو الـ ViewModels أو profiles يحتاج تحديث هذا الملف.
+  </footer>
+</body>
+</html>

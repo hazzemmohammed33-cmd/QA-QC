@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revit Add-in Data Parameters"
+  short_description: "Model data, parameters, naming, import/export"
+  default_prompt: "Use $revit-addin-data-parameters to define data contracts, parameter handling, naming rules, or import/export behavior for a Revit add-in."

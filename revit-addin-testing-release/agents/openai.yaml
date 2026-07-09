@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revit Add-in Testing Release"
+  short_description: "Testing, packaging, and release checks"
+  default_prompt: "Use $revit-addin-testing-release to verify, package, and prepare a Revit add-in release."

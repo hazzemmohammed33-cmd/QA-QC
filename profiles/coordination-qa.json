@@ -1,0 +1,57 @@
+{
+  "id": "coordination-qa",
+  "name": "Coordination QA",
+  "description": "Cross-discipline checks for coordination review.",
+  "scoreWeights": {
+    "errorWeight": 10,
+    "warningWeight": 4,
+    "infoWeight": 1
+  },
+  "rules": [
+    {
+      "id": "coord-mep-system-required",
+      "name": "MEP system required",
+      "categoryFilter": "MEP Elements",
+      "parameterName": "System Name",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "MEP elements should have a system name.",
+      "fixSuggestion": "Assign the element to an appropriate MEP system.",
+      "assignedDiscipline": "Mechanical"
+    },
+    {
+      "id": "coord-structural-mark-required",
+      "name": "Structural mark required",
+      "categoryFilter": "Structural Framing",
+      "parameterName": "Mark",
+      "operator": "NotEmpty",
+      "severity": "Error",
+      "message": "Structural framing Mark is required.",
+      "fixSuggestion": "Fill Mark based on the structural numbering convention.",
+      "assignedDiscipline": "Structure"
+    },
+    {
+      "id": "coord-workset-model-elements",
+      "name": "Model element workset required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "Workset",
+      "operator": "NotEmpty",
+      "severity": "Info",
+      "message": "Model elements should be assigned to a workset.",
+      "fixSuggestion": "Move elements to the correct discipline workset.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "coord-view-name-format",
+      "name": "Coordination view name format",
+      "categoryFilter": "Views",
+      "parameterName": "Name",
+      "operator": "RegexMatch",
+      "expectedValue": "^[A-Z]{2,4}_L\\d{2}_.+$",
+      "severity": "Info",
+      "message": "Coordination view names should follow DISC_LEVEL_VIEWTYPE format.",
+      "fixSuggestion": "Rename coordination views according to the project standard.",
+      "assignedDiscipline": "BimCoordination"
+    }
+  ]
+}

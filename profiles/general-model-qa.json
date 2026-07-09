@@ -1,0 +1,180 @@
+{
+  "id": "general-model-qa",
+  "name": "General Model QA",
+  "description": "Baseline model data, naming, and documentation checks for everyday QA.",
+  "scoreWeights": {
+    "errorWeight": 10,
+    "warningWeight": 3,
+    "infoWeight": 1
+  },
+  "rules": [
+    {
+      "id": "gen-door-mark-required",
+      "name": "Door Mark required",
+      "categoryFilter": "Doors",
+      "parameterName": "Mark",
+      "operator": "NotEmpty",
+      "severity": "Error",
+      "message": "Door Mark is required.",
+      "fixSuggestion": "Fill Mark with the project door identifier.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "gen-window-mark-required",
+      "name": "Window Mark required",
+      "categoryFilter": "Windows",
+      "parameterName": "Mark",
+      "operator": "NotEmpty",
+      "severity": "Error",
+      "message": "Window Mark is required.",
+      "fixSuggestion": "Fill Mark with the project window identifier.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "gen-room-number-required",
+      "name": "Room number required",
+      "categoryFilter": "Rooms",
+      "parameterName": "Number",
+      "operator": "NotEmpty",
+      "severity": "Error",
+      "message": "Room Number is required.",
+      "fixSuggestion": "Assign a room number before delivery.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "gen-room-name-required",
+      "name": "Room name required",
+      "categoryFilter": "Rooms",
+      "parameterName": "Name",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Room Name is required.",
+      "fixSuggestion": "Assign a room name.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "gen-room-department-required",
+      "name": "Room department required",
+      "categoryFilter": "Rooms",
+      "parameterName": "Department",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Room Department is required.",
+      "fixSuggestion": "Fill Department according to the project department list.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "gen-sheet-number-format",
+      "name": "Sheet number format",
+      "categoryFilter": "Sheets",
+      "parameterName": "Sheet Number",
+      "operator": "RegexMatch",
+      "expectedValue": "^[A-Z]{1,3}-\\d{3}$",
+      "severity": "Error",
+      "message": "Sheet Number must follow DISC-### format.",
+      "fixSuggestion": "Rename the sheet number to match the project standard.",
+      "assignedDiscipline": "Documentation"
+    },
+    {
+      "id": "gen-sheet-name-required",
+      "name": "Sheet name required",
+      "categoryFilter": "Sheets",
+      "parameterName": "Sheet Name",
+      "operator": "NotEmpty",
+      "severity": "Error",
+      "message": "Sheet Name is required.",
+      "fixSuggestion": "Fill the sheet name.",
+      "assignedDiscipline": "Documentation"
+    },
+    {
+      "id": "gen-view-name-format",
+      "name": "View name format",
+      "categoryFilter": "Views",
+      "parameterName": "Name",
+      "operator": "RegexMatch",
+      "expectedValue": "^[A-Z]{2,4}_L\\d{2}_.+$",
+      "severity": "Warning",
+      "message": "View Name should follow DISC_LEVEL_VIEWTYPE format.",
+      "fixSuggestion": "Rename the view according to the naming standard.",
+      "assignedDiscipline": "Documentation"
+    },
+    {
+      "id": "gen-door-fire-rating-required",
+      "name": "Door fire rating required",
+      "categoryFilter": "Doors",
+      "parameterName": "Fire Rating",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Door Fire Rating should be populated where applicable.",
+      "fixSuggestion": "Confirm and fill the Fire Rating value.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "gen-wall-fire-rating-required",
+      "name": "Wall fire rating required",
+      "categoryFilter": "Walls",
+      "parameterName": "Fire Rating",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Wall Fire Rating should be populated where applicable.",
+      "fixSuggestion": "Confirm and fill the Fire Rating value.",
+      "assignedDiscipline": "Architecture"
+    },
+    {
+      "id": "gen-family-name-prefix",
+      "name": "Family name prefix",
+      "categoryFilter": "Families",
+      "parameterName": "Family Name",
+      "operator": "RegexMatch",
+      "expectedValue": "^[A-Z]{2,4}_[A-Za-z0-9]+_.+$",
+      "severity": "Info",
+      "message": "Family Name should include discipline and category prefix.",
+      "fixSuggestion": "Rename custom families according to the family naming standard.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "gen-type-name-required",
+      "name": "Type name required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "Type Name",
+      "operator": "NotEmpty",
+      "severity": "Warning",
+      "message": "Type Name is required.",
+      "fixSuggestion": "Assign a meaningful type name.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "gen-level-required",
+      "name": "Level required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "Level",
+      "operator": "NotEmpty",
+      "severity": "Info",
+      "message": "Element Level should be available.",
+      "fixSuggestion": "Review elements without level association.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "gen-workset-required",
+      "name": "Workset required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "Workset",
+      "operator": "NotEmpty",
+      "severity": "Info",
+      "message": "Workshared elements should have a workset.",
+      "fixSuggestion": "Review workset assignment.",
+      "assignedDiscipline": "BimCoordination"
+    },
+    {
+      "id": "gen-phase-created-required",
+      "name": "Phase created required",
+      "categoryFilter": "Model Elements",
+      "parameterName": "Phase Created",
+      "operator": "NotEmpty",
+      "severity": "Info",
+      "message": "Phase Created should be populated.",
+      "fixSuggestion": "Review phasing for the element.",
+      "assignedDiscipline": "BimCoordination"
+    }
+  ]
+}

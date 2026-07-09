@@ -1,0 +1,24 @@
+ProductName.sln
+src/
+  ProductName.RevitAddin/
+    App.cs
+    Commands/
+    Ribbon/
+    ExternalEvents/
+    RevitServices/
+    UI/
+    Resources/
+  ProductName.Core/
+    Contracts/
+    Features/
+    Rules/
+    Validation/
+  ProductName.Infrastructure/
+    Settings/
+    Persistence/
+    Reporting/
+    Logging/
+  ProductName.Web/
+tests/
+  ProductName.Core.Tests/
+  ProductName.Infrastructure.Tests/
