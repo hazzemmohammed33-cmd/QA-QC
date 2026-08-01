@@ -133,6 +133,7 @@
                             </Style>
                         </DataGrid.Resources>
                         <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Header="On" Binding="{Binding IsEnabled}" Width="42" />
                             <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
                             <DataGridTextColumn Header="Category" Binding="{Binding CategoryFilter}" Width="92" />
                             <DataGridTextColumn Header="Condition" Binding="{Binding Operator}" Width="96" />
@@ -166,6 +167,11 @@
                                            Style="{StaticResource RuleBuilderLabelText}" />
                                 <TextBox Text="{Binding RuleName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                                          Style="{StaticResource RuleBuilderInputTextBox}" />
+
+                                <CheckBox Content="Run this rule during scans"
+                                          IsChecked="{Binding IsRuleEnabled, Mode=TwoWay}"
+                                          Margin="0,0,0,10"
+                                          FontSize="12" />
 
                                 <TextBlock Text="Category"
                                            Style="{StaticResource RuleBuilderLabelText}" />

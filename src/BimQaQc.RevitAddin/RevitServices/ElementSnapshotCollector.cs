@@ -86,17 +86,33 @@ namespace BimQaQc.RevitAddin.RevitServices
             }
 
             var collector = new FilteredElementCollector(doc).WhereElementIsNotElementType();
+            if (safeOptions.Scope != ScanScope.SelectedCategories)
+            {
+                return collector.ToElementIds();
+            }
+
             var categories = safeOptions.SelectedCategories ?? new List<string>();
+            if (categories.Count == 0)
+            {
+                return Array.Empty<ElementId>();
+            }
+
+            if (categories.Any(IsWholeModelCategory))
+            {
+                return collector.ToElementIds();
+            }
+
             var builtInCategories = categories
                 .SelectMany(MapCategory)
                 .Distinct()
                 .ToList();
 
-            if (builtInCategories.Count > 0)
+            if (builtInCategories.Count == 0)
             {
-                collector.WherePasses(new ElementMulticategoryFilter(builtInCategories));
+                return Array.Empty<ElementId>();
             }
 
+            collector.WherePasses(new ElementMulticategoryFilter(builtInCategories));
             return collector.ToElementIds();
         }
 
@@ -210,6 +226,12 @@ namespace BimQaQc.RevitAddin.RevitServices
                 default:
                     return Array.Empty<BuiltInCategory>();
             }
+        }
+
+        private static bool IsWholeModelCategory(string category)
+        {
+            return string.Equals(category?.Trim(), "Model Elements", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(category?.Trim(), "All", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string GetFamilyName(Document doc, Element element)

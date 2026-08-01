@@ -66,6 +66,21 @@ namespace BimQaQc.Infrastructure.Persistence
                 .FirstOrDefault();
         }
 
+        public ScanResult? LoadLatest(string projectGuid, string? profileId)
+        {
+            var scans = LoadAll(projectGuid);
+            if (!string.IsNullOrWhiteSpace(profileId))
+            {
+                scans = scans
+                    .Where(scan => string.Equals(scan.ProfileId, profileId, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            return scans
+                .OrderByDescending(scan => scan.TimestampUtc)
+                .FirstOrDefault();
+        }
+
         public string GetProjectDirectory(string projectGuid)
         {
             return Path.Combine(_rootPath, SanitizeProjectGuid(projectGuid));

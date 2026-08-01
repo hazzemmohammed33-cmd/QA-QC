@@ -57,11 +57,12 @@ namespace BimQaQc.Core.Tests
         }
 
         [Fact]
-        public void DashboardView_ShowsBeforeAfterPanel()
+        public void DashboardView_ShowsScanComparisonPanel()
         {
             var text = Read("src", "BimQaQc.RevitAddin", "UI", "DashboardView.xaml");
 
-            text.Should().Contain("Before / After");
+            text.Should().Contain("Text=\"Scan Comparison\"");
+            text.Should().NotContain("Text=\"Before / After\"");
             text.Should().Contain("PreviousIssueCount");
             text.Should().Contain("CurrentIssueCount");
             text.Should().Contain("FixedCount");

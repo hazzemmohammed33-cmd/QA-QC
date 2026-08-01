@@ -16,12 +16,17 @@ namespace BimQaQc.RevitAddin.UI
             _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         }
 
-        public static void ShowOrActivate(IntPtr ownerHandle)
+        public static void ShowOrActivate(IntPtr ownerHandle, string projectName, string modelFileName, string projectGuid)
         {
             DesignResourceLoader.EnsureApplicationResources();
 
             if (_window != null)
             {
+                if (_window.DataContext is MainViewModel viewModel)
+                {
+                    viewModel.UpdateDocumentContext(projectName, modelFileName, projectGuid);
+                }
+
                 if (_window.WindowState == WindowState.Minimized)
                 {
                     _window.WindowState = WindowState.Normal;
@@ -33,7 +38,7 @@ namespace BimQaQc.RevitAddin.UI
 
             _window = new MainWindow
             {
-                DataContext = new MainViewModel(_dispatcher)
+                DataContext = new MainViewModel(_dispatcher, projectName, modelFileName, projectGuid)
             };
 
             if (ownerHandle != IntPtr.Zero)

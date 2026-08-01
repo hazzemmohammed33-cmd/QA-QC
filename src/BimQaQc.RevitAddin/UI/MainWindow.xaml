@@ -15,8 +15,60 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Styles/DesignSystem.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="SidebarNavButtonStyle" TargetType="Button">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ActiveSidebarItemStyle" TargetType="Border">
+                <Setter Property="Height" Value="58" />
+                <Setter Property="BorderThickness" Value="4,0,0,0" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Background" Value="Transparent" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+                        <Setter Property="Background" Value="{StaticResource SecondaryContainerBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="SidebarIconText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="SidebarLabelText" TargetType="TextBlock" BasedOn="{StaticResource LabelCapsText}">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,4,0,0" />
+                <Setter Property="TextAlignment" Value="Center" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
             <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                 <ui:DashboardView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RunScanViewModel}">
+                <ui:RunScanView />
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:IssuesViewModel}">
                 <ui:IssuesView />
@@ -32,48 +84,88 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="52" />
+            <ColumnDefinition Width="64" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Border Background="{StaticResource OnSurfaceBrush}">
-            <DockPanel LastChildFill="True">
-                <Border DockPanel.Dock="Top"
-                        Width="28"
-                        Height="28"
-                        Margin="12,12,12,18"
-                        CornerRadius="4"
-                        Background="{StaticResource PrimaryBrush}">
-                    <TextBlock Text="A"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Foreground="White"
-                               Style="{StaticResource LabelCapsText}" />
-                </Border>
-
-                <ItemsControl ItemsSource="{Binding NavigationItems}">
+        <Border Background="{StaticResource SurfaceContainerLowBrush}"
+                BorderBrush="{StaticResource OutlineVariantBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="False">
+                <ItemsControl DockPanel.Dock="Top"
+                              ItemsSource="{Binding PrimaryNavigationItems}"
+                              Margin="0,24,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Button Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     CommandParameter="{Binding}"
                                     ToolTip="{Binding Title}"
-                                    Width="44"
-                                    Height="38"
-                                    Margin="4,0,4,6"
-                                    Style="{StaticResource SidebarButtonStyle}">
-                                <TextBlock Text="{Binding Icon}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           Foreground="White"
-                                           Style="{StaticResource LabelCapsText}" />
+                                    Style="{StaticResource SidebarNavButtonStyle}">
+                                <Border Style="{StaticResource ActiveSidebarItemStyle}">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Icon}"
+                                                   Style="{StaticResource SidebarIconText}" />
+                                        <TextBlock Text="{Binding Title}"
+                                                   Style="{StaticResource SidebarLabelText}" />
+                                    </StackPanel>
+                                </Border>
                             </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <Button DockPanel.Dock="Bottom"
+                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="{Binding SettingsNavigationItem}"
+                        ToolTip="Settings"
+                        Style="{StaticResource SidebarNavButtonStyle}">
+                    <Border DataContext="{Binding SettingsNavigationItem}"
+                            Style="{StaticResource ActiveSidebarItemStyle}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Icon}"
+                                       Style="{StaticResource SidebarIconText}" />
+                            <TextBlock Text="{Binding Title}"
+                                       Style="{StaticResource SidebarLabelText}" />
+                        </StackPanel>
+                    </Border>
+                </Button>
             </DockPanel>
         </Border>
 
-        <ContentControl Grid.Column="1"
-                        Content="{Binding ActiveContent}" />
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Background="White"
+                    BorderBrush="{StaticResource OutlineVariantBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="18,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ProjectHeaderTitle}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource OnSurfaceBrush}" />
+                        <Border Width="1"
+                                Height="18"
+                                Margin="14,0"
+                                Background="{StaticResource OutlineVariantBrush}" />
+                        <TextBlock Text="{Binding ModelFileName}"
+                                   VerticalAlignment="Center"
+                                   Style="{StaticResource HeaderSectionText}"
+                                   Foreground="{StaticResource OnSurfaceVariantBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ContentControl Grid.Row="1"
+                            Content="{Binding ActiveContent}" />
+        </Grid>
     </Grid>
 </Window>

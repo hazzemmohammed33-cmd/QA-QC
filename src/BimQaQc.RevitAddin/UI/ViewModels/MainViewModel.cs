@@ -23,11 +23,18 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         private string _operationState = "No scan running";
         private string? _lastMessage;
         private string _selectedReportFormat = HtmlReportFormat;
+        private string _projectName = "Unknown Project";
+        private string _modelFileName = "Unknown Model";
 
-        public MainViewModel(RevitRequestDispatcher? dispatcher = null)
+        public MainViewModel(
+            RevitRequestDispatcher? dispatcher = null,
+            string? projectName = null,
+            string? modelFileName = null,
+            string? projectGuid = null)
         {
             Settings = new SettingsViewModel();
             Dashboard = new DashboardViewModel(dispatcher, new ScanHistoryRepository(Settings.HistoryDirectory));
+            RunScan = new RunScanViewModel(Dashboard, ShowDashboard);
             Issues = new IssuesViewModel(
                 dispatcher,
                 new IssueStatePersistenceService(new IssueStatusRepository(Settings.HistoryDirectory)),
@@ -38,6 +45,8 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
                 CsvReportFormat,
                 HtmlReportFormat
             };
+            UpdateDocumentContext(projectName, modelFileName);
+            Dashboard.SetProjectContext(projectGuid);
 
             Dashboard.ScanCompleted += result =>
             {
@@ -69,13 +78,17 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
             NavigationItems = new ObservableCollection<NavigationItemViewModel>
             {
-                new NavigationItemViewModel(InspectorViewKind.Dashboard, "Dashboard", "D", "Model health overview and scan summary"),
-                new NavigationItemViewModel(InspectorViewKind.Issues, "Issues", "I", "Review and navigate QA/QC findings"),
-                new NavigationItemViewModel(InspectorViewKind.RuleBuilder, "Rules", "B", "Build and validate inspection rules"),
-                new NavigationItemViewModel(InspectorViewKind.Settings, "Settings", "S", "Profiles, storage, and add-in options")
+                new NavigationItemViewModel(InspectorViewKind.Dashboard, "Dashboard", "\uE80F", "Model health overview and scan summary"),
+                new NavigationItemViewModel(InspectorViewKind.RunScan, "Run Scan", "\uE768", "Run model QA/QC scan"),
+                new NavigationItemViewModel(InspectorViewKind.Issues, "Issues", "\uE783", "Review and navigate QA/QC findings"),
+                new NavigationItemViewModel(InspectorViewKind.RuleBuilder, "Profiles", "\uE8F1", "Build and validate inspection rules"),
+                new NavigationItemViewModel(InspectorViewKind.Settings, "Settings", "\uE713", "Profiles, storage, and add-in options")
             };
+            PrimaryNavigationItems = new ObservableCollection<NavigationItemViewModel>(NavigationItems.Take(4));
+            SettingsNavigationItem = NavigationItems.Last();
 
             _activeNavigationItem = NavigationItems.First();
+            _activeNavigationItem.IsActive = true;
             NavigateCommand = new RelayCommand(parameter =>
             {
                 if (parameter is NavigationItemViewModel item)
@@ -92,6 +105,8 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
         public DashboardViewModel Dashboard { get; }
 
+        public RunScanViewModel RunScan { get; }
+
         public IssuesViewModel Issues { get; }
 
         public RuleBuilderViewModel RuleBuilder { get; }
@@ -100,7 +115,17 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
         public ObservableCollection<NavigationItemViewModel> NavigationItems { get; }
 
+        public ObservableCollection<NavigationItemViewModel> PrimaryNavigationItems { get; }
+
+        public NavigationItemViewModel SettingsNavigationItem { get; }
+
         public ObservableCollection<string> ReportFormats { get; }
+
+        public string ProjectName => _projectName;
+
+        public string ModelFileName => _modelFileName;
+
+        public string ProjectHeaderTitle => ProjectName + " - BIM Model";
 
         public ICommand NavigateCommand { get; }
 
@@ -118,7 +143,9 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
                     return;
                 }
 
+                _activeNavigationItem.IsActive = false;
                 _activeNavigationItem = value;
+                _activeNavigationItem.IsActive = true;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ActiveTitle));
                 OnPropertyChanged(nameof(ActiveDescription));
@@ -130,13 +157,15 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
         public string ActiveDescription => ActiveNavigationItem.Description;
 
-        public object ActiveContent => ActiveNavigationItem.Kind == InspectorViewKind.Issues
-            ? Issues
-            : ActiveNavigationItem.Kind == InspectorViewKind.RuleBuilder
-                ? RuleBuilder
-            : ActiveNavigationItem.Kind == InspectorViewKind.Settings
-                ? Settings
-            : Dashboard;
+        public object ActiveContent => ActiveNavigationItem.Kind == InspectorViewKind.Dashboard
+            ? Dashboard
+            : ActiveNavigationItem.Kind == InspectorViewKind.RunScan
+                ? RunScan
+                : ActiveNavigationItem.Kind == InspectorViewKind.Issues
+                    ? Issues
+                    : ActiveNavigationItem.Kind == InspectorViewKind.RuleBuilder
+                        ? RuleBuilder
+                    : Settings;
 
         public string SelectedReportFormat
         {
@@ -217,6 +246,43 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             OperationState = LastMessage;
         }
 
+        public void UpdateDocumentContext(string? projectName, string? modelFileName)
+        {
+            UpdateDocumentContext(projectName, modelFileName, null);
+        }
+
+        public void UpdateDocumentContext(string? projectName, string? modelFileName, string? projectGuid)
+        {
+            var nextProjectName = NormalizeHeaderText(projectName, "Unknown Project");
+            var nextModelFileName = NormalizeHeaderText(modelFileName, "Unknown Model");
+            var projectChanged = !string.Equals(_projectName, nextProjectName, StringComparison.Ordinal);
+            var modelChanged = !string.Equals(_modelFileName, nextModelFileName, StringComparison.Ordinal);
+
+            if (!projectChanged && !modelChanged && string.IsNullOrWhiteSpace(projectGuid))
+            {
+                return;
+            }
+
+            _projectName = nextProjectName;
+            _modelFileName = nextModelFileName;
+
+            if (projectChanged)
+            {
+                OnPropertyChanged(nameof(ProjectName));
+                OnPropertyChanged(nameof(ProjectHeaderTitle));
+            }
+
+            if (modelChanged)
+            {
+                OnPropertyChanged(nameof(ModelFileName));
+            }
+
+            if (!string.IsNullOrWhiteSpace(projectGuid))
+            {
+                Dashboard.SetProjectContext(projectGuid);
+            }
+        }
+
         private void ExportReport(string? requestedFormat)
         {
             var scanResult = Dashboard.ScanResult;
@@ -283,11 +349,30 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             return "bim-qa-qc-report-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "." + extension;
         }
 
+        private static string NormalizeHeaderText(string? value, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return fallback;
+            }
+
+            return value!.Trim();
+        }
+
         private void RaiseExportCanExecuteChanged()
         {
             if (ExportReportCommand is RelayCommand exportReport)
             {
                 exportReport.RaiseCanExecuteChanged();
+            }
+        }
+
+        private void ShowDashboard()
+        {
+            var dashboardItem = NavigationItems.FirstOrDefault(item => item.Kind == InspectorViewKind.Dashboard);
+            if (dashboardItem != null)
+            {
+                ActiveNavigationItem = dashboardItem;
             }
         }
 

@@ -51,6 +51,16 @@ namespace BimQaQc.RevitAddin.ExternalEvents.Requests
             IReadOnlyList<ElementSnapshot> snapshots;
             try
             {
+                sendResponse(RevitRequestResponse.Progress(
+                    Name,
+                    "Preparing scan scope.",
+                    new
+                    {
+                        completed = 0,
+                        total = 0,
+                        percentage = 1
+                    }));
+
                 snapshots = collector.Collect(
                     uiapp.ActiveUIDocument,
                     ScanOptions,

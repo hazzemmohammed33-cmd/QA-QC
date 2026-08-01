@@ -15,6 +15,7 @@ using BimQaQc.Core.Scanning;
 using BimQaQc.Core.Scoring;
 using BimQaQc.RevitAddin.ExternalEvents;
 using BimQaQc.RevitAddin.ExternalEvents.Requests;
+using BimQaQc.Infrastructure.Files;
 using BimQaQc.Infrastructure.Persistence;
 
 namespace BimQaQc.RevitAddin.UI.ViewModels
@@ -39,7 +40,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         private QaProfile _selectedProfile = new QaProfile();
         private ScanScope _selectedScope = ScanScope.WholeModel;
         private ScanResult? _scanResult;
-        private ModelHealthScore _modelHealthScore = new ModelHealthScore();
+        private ModelHealthScore _modelHealthScore = CreateUnscannedScore();
         private string _progressLabel = "Ready to scan.";
         private double _progressPercentage;
         private string? _errorMessage;
@@ -50,6 +51,8 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         private int _remainingCount;
         private int _repeatedCount;
         private int _scoreDelta;
+        private int _elementsCompleted;
+        private int _elementsTotal;
         private bool _hasPreviousResult;
         private string _lastProjectGuid = "local-project";
 
@@ -66,6 +69,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
                 ScanScope.SelectedCategories,
                 ScanScope.CurrentSelection
             };
+            SelectedCategories = new ObservableCollection<string>();
             ScoreCards = new ObservableCollection<ScoreCardViewModel>();
             SeveritySummaries = new ObservableCollection<SeveritySummaryViewModel>();
             CategoryBreakdown = new ObservableCollection<CategoryBreakdownItemViewModel>();
@@ -76,6 +80,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
             RunScanCommand = new RelayCommand(_ => QueueRunScan(), _ => CanRunScan);
             CancelScanCommand = new RelayCommand(_ => CancelScan(), _ => IsScanning);
+            SelectCriticalIssueCommand = new RelayCommand(SelectCriticalIssue, CanSelectCriticalIssue);
             ChangeProfileCommand = new RelayCommand(parameter =>
             {
                 if (parameter is QaProfile profile)
@@ -95,6 +100,8 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
         public ObservableCollection<ScanScope> ScanScopes { get; }
 
+        public ObservableCollection<string> SelectedCategories { get; }
+
         public ObservableCollection<ScoreCardViewModel> ScoreCards { get; }
 
         public ObservableCollection<SeveritySummaryViewModel> SeveritySummaries { get; }
@@ -106,6 +113,8 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         public ICommand RunScanCommand { get; }
 
         public ICommand CancelScanCommand { get; }
+
+        public ICommand SelectCriticalIssueCommand { get; }
 
         public ICommand ChangeProfileCommand { get; }
 
@@ -145,6 +154,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
                 _selectedProfile = value;
                 OnPropertyChanged();
+                LoadLatestForSelectedProfile();
             }
         }
 
@@ -184,7 +194,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             get => _modelHealthScore;
             private set
             {
-                _modelHealthScore = value ?? new ModelHealthScore();
+                _modelHealthScore = value ?? CreateUnscannedScore();
                 OnPropertyChanged();
             }
         }
@@ -372,6 +382,10 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             }
         }
 
+        public string ElementsProcessedText => _elementsTotal <= 0
+            ? "0 / 0"
+            : _elementsCompleted.ToString("n0", CultureInfo.InvariantCulture) + " / " + _elementsTotal.ToString("n0", CultureInfo.InvariantCulture);
+
         public string? ErrorMessage
         {
             get => _errorMessage;
@@ -390,6 +404,12 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         public int MaxCategoryIssueCount => CategoryBreakdown.Count == 0
             ? 1
             : Math.Max(1, CategoryBreakdown.Max(item => item.IssueCount));
+
+        public void SetProjectContext(string? projectGuid)
+        {
+            LastProjectGuid = projectGuid ?? string.Empty;
+            LoadLatestForSelectedProfile();
+        }
 
         private bool CanRunScan => _dispatcher != null && !IsScanning;
 
@@ -433,12 +453,16 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             ErrorMessage = null;
             ProgressPercentage = 0;
             ProgressLabel = "Queueing scan request.";
+            SetElementsProcessed(0, 0);
             DashboardState = DashboardState.Scanning;
 
             var scanOptions = new ScanOptions
             {
                 ProfileId = SelectedProfile.Id,
-                Scope = SelectedScope
+                Scope = SelectedScope,
+                SelectedCategories = SelectedScope == ScanScope.SelectedCategories
+                    ? SelectedCategories.ToList()
+                    : new List<string>()
             };
 
             var enqueueResult = _dispatcher.Enqueue(new RunScanRequest(
@@ -482,6 +506,13 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             {
                 ProgressPercentage = Math.Max(ProgressPercentage, 95);
             }
+
+            var completed = ReadInt(response.Payload, "completed");
+            var total = ReadInt(response.Payload, "total");
+            if (completed.HasValue || total.HasValue)
+            {
+                SetElementsProcessed(completed ?? _elementsCompleted, total ?? _elementsTotal);
+            }
         }
 
         private void ApplyCompleted(RevitRequestResponse response)
@@ -513,7 +544,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         {
             try
             {
-                var previousScan = _scanHistoryRepository.LoadLatest(projectGuid);
+                var previousScan = _scanHistoryRepository.LoadLatest(projectGuid, result.ProfileId);
                 var comparison = ScanComparisonService.Compare(previousScan, result);
                 _scanHistoryRepository.Save(projectGuid, projectName, result);
                 return comparison;
@@ -554,17 +585,57 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             DashboardState = DashboardState.Error;
         }
 
+        private void LoadLatestForSelectedProfile()
+        {
+            if (IsScanning || SelectedProfile == null)
+            {
+                return;
+            }
+
+            var latestScan = _scanHistoryRepository.LoadLatest(LastProjectGuid, SelectedProfile.Id);
+            if (latestScan == null)
+            {
+                ScanResult = null;
+                HasPreviousResult = false;
+                PreviousIssueCount = 0;
+                CurrentIssueCount = 0;
+                FixedCount = 0;
+                NewCount = 0;
+                RemainingCount = 0;
+                RepeatedCount = 0;
+                ScoreDelta = 0;
+                RefreshDashboardCards(null);
+                DashboardState = _dispatcher == null ? DashboardState.NoDocument : DashboardState.Ready;
+                return;
+            }
+
+            ScanResult = latestScan;
+            HasPreviousResult = false;
+            PreviousIssueCount = 0;
+            CurrentIssueCount = latestScan.Issues.Count;
+            FixedCount = 0;
+            NewCount = 0;
+            RemainingCount = latestScan.Issues.Count;
+            RepeatedCount = 0;
+            ScoreDelta = 0;
+            ProgressLabel = "Loaded latest scan for " + SelectedProfile.Name + ".";
+            ErrorMessage = null;
+            DashboardState = DashboardState.Results;
+            RefreshDashboardCards(latestScan);
+        }
+
         private void RefreshDashboardCards(ScanResult? result)
         {
-            var score = result?.HealthScore ?? new ModelHealthScore();
+            var hasResult = result != null;
+            var score = hasResult ? result!.HealthScore ?? CreateUnscannedScore() : CreateUnscannedScore();
             ModelHealthScore = score;
 
             ScoreCards.Clear();
-            ScoreCards.Add(new ScoreCardViewModel("Overall Model Health", score.OverallScore, "Composite QA score", "#0696D7"));
-            ScoreCards.Add(new ScoreCardViewModel("Data Completeness", score.DataCompleteness, "Required data coverage", "#007CB3"));
-            ScoreCards.Add(new ScoreCardViewModel("Naming Compliance", score.NamingCompliance, "Names and identifiers", "#3F4850"));
-            ScoreCards.Add(new ScoreCardViewModel("Documentation Readiness", score.DocumentationReadiness, "Sheets, views, and notes", "#894D00"));
-            ScoreCards.Add(new ScoreCardViewModel("Delivery Readiness", score.DeliveryReadiness, "Handover confidence", "#2E7D32"));
+            ScoreCards.Add(new ScoreCardViewModel("Overall Model Health", score.OverallScore, hasResult ? "Composite QA score" : "Not scanned", "#0696D7"));
+            ScoreCards.Add(new ScoreCardViewModel("Data Completeness", score.DataCompleteness, hasResult ? "Required data coverage" : "Not scanned", "#007CB3"));
+            ScoreCards.Add(new ScoreCardViewModel("Naming Compliance", score.NamingCompliance, hasResult ? "Names and identifiers" : "Not scanned", "#3F4850"));
+            ScoreCards.Add(new ScoreCardViewModel("Documentation Readiness", score.DocumentationReadiness, hasResult ? "Sheets, views, and notes" : "Not scanned", "#894D00"));
+            ScoreCards.Add(new ScoreCardViewModel("Delivery Readiness", score.DeliveryReadiness, hasResult ? "Handover confidence" : "Not scanned", "#2E7D32"));
 
             var issues = result?.Issues ?? new List<QaIssue>();
             SeveritySummaries.Clear();
@@ -574,6 +645,18 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
             RefreshCategoryBreakdown(score, issues);
             RefreshCriticalIssues(issues);
+        }
+
+        private static ModelHealthScore CreateUnscannedScore()
+        {
+            return new ModelHealthScore
+            {
+                OverallScore = 0,
+                DataCompleteness = 0,
+                NamingCompliance = 0,
+                DocumentationReadiness = 0,
+                DeliveryReadiness = 0
+            };
         }
 
         private void RefreshCategoryBreakdown(ModelHealthScore score, IReadOnlyCollection<QaIssue> issues)
@@ -625,6 +708,37 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             }
         }
 
+        private bool CanSelectCriticalIssue(object parameter)
+        {
+            var issue = ResolveCriticalIssue(parameter);
+            return _dispatcher != null && issue != null && issue.ElementIdValue > 0;
+        }
+
+        private void SelectCriticalIssue(object parameter)
+        {
+            var issue = ResolveCriticalIssue(parameter);
+            if (issue == null)
+            {
+                return;
+            }
+
+            if (_dispatcher == null)
+            {
+                ProgressLabel = "Open a project before selecting an issue.";
+                return;
+            }
+
+            var enqueueResult = _dispatcher.Enqueue(new SelectElementRequest(issue.ElementIdValue));
+            ProgressLabel = enqueueResult.Success
+                ? "Select element request queued."
+                : enqueueResult.Message ?? "Could not select this issue element.";
+        }
+
+        private static CriticalIssueRowViewModel? ResolveCriticalIssue(object parameter)
+        {
+            return parameter as CriticalIssueRowViewModel;
+        }
+
         private static ScanResult? ExtractScanResult(object? payload)
         {
             if (payload is ScanResult directResult)
@@ -669,6 +783,41 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             return null;
         }
 
+        private static int? ReadInt(object? payload, string propertyName)
+        {
+            var value = ReadObject(payload, propertyName);
+            if (value == null)
+            {
+                return null;
+            }
+
+            if (value is int intValue)
+            {
+                return intValue;
+            }
+
+            if (int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed))
+            {
+                return parsed;
+            }
+
+            return null;
+        }
+
+        private void SetElementsProcessed(int completed, int total)
+        {
+            var boundedCompleted = Math.Max(0, completed);
+            var boundedTotal = Math.Max(0, total);
+            if (_elementsCompleted == boundedCompleted && _elementsTotal == boundedTotal)
+            {
+                return;
+            }
+
+            _elementsCompleted = boundedCompleted;
+            _elementsTotal = boundedTotal;
+            OnPropertyChanged(nameof(ElementsProcessedText));
+        }
+
         private static bool ReadBool(object? payload, string propertyName)
         {
             var value = ReadObject(payload, propertyName);
@@ -693,6 +842,11 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
                 cancelScan.RaiseCanExecuteChanged();
             }
 
+            if (SelectCriticalIssueCommand is RelayCommand selectCriticalIssue)
+            {
+                selectCriticalIssue.RaiseCanExecuteChanged();
+            }
+
             if (ChangeProfileCommand is RelayCommand changeProfile)
             {
                 changeProfile.RaiseCanExecuteChanged();
@@ -701,29 +855,96 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
 
         private static IEnumerable<QaProfile> CreateDefaultProfiles()
         {
-            yield return new QaProfile
+            try
             {
-                Id = "general-model-qa",
-                Name = "General Model QA",
-                Description = "Baseline model data, naming, and documentation checks."
+                var storedProfiles = new ProfileFileStore().LoadAll();
+                if (storedProfiles.Count > 0)
+                {
+                    return OrderDefaultProfiles(storedProfiles);
+                }
+            }
+            catch (Exception)
+            {
+                // Fall back to the bundled profile summaries below if profile storage is unavailable.
+            }
+
+            return OrderDefaultProfiles(new[]
+            {
+                CreateProfileSummary(
+                    "general-model-qa",
+                    "General Model QA",
+                    "Baseline model data, naming, and documentation checks.",
+                    "Doors",
+                    "Windows",
+                    "Rooms",
+                    "Sheets",
+                    "Views",
+                    "Walls",
+                    "Families",
+                    "Model Elements"),
+                CreateProfileSummary(
+                    "pre-delivery-qa",
+                    "Pre-Delivery QA",
+                    "Checks before model handover.",
+                    "Rooms",
+                    "Sheets",
+                    "Assets"),
+                CreateProfileSummary(
+                    "coordination-qa",
+                    "Coordination QA",
+                    "BIM coordination and interdisciplinary checks.",
+                    "MEP Elements",
+                    "Structural Framing",
+                    "Views"),
+                CreateProfileSummary(
+                    "ifc-export-qa",
+                    "IFC Export QA",
+                    "Readiness checks for IFC export.",
+                    "Model Elements")
+            });
+        }
+
+        private static IReadOnlyList<QaProfile> OrderDefaultProfiles(IEnumerable<QaProfile> profiles)
+        {
+            var priority = new[]
+            {
+                "general-model-qa",
+                "pre-delivery-qa",
+                "coordination-qa",
+                "ifc-export-qa"
             };
-            yield return new QaProfile
+
+            return profiles
+                .OrderBy(profile =>
+                {
+                    var index = Array.IndexOf(priority, profile.Id);
+                    return index < 0 ? priority.Length : index;
+                })
+                .ThenBy(profile => profile.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private static QaProfile CreateProfileSummary(
+            string id,
+            string name,
+            string description,
+            params string[] categories)
+        {
+            return new QaProfile
             {
-                Id = "pre-delivery-qa",
-                Name = "Pre-Delivery QA",
-                Description = "Checks before model handover."
-            };
-            yield return new QaProfile
-            {
-                Id = "coordination-qa",
-                Name = "Coordination QA",
-                Description = "BIM coordination and interdisciplinary checks."
-            };
-            yield return new QaProfile
-            {
-                Id = "ifc-export-qa",
-                Name = "IFC Export QA",
-                Description = "Readiness checks for IFC export."
+                Id = id,
+                Name = name,
+                Description = description,
+                Rules = categories
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Select(category => new RuleDefinition
+                    {
+                        Id = id + "-" + category.ToLowerInvariant().Replace(" ", "-"),
+                        Name = category + " scope",
+                        IsEnabled = true,
+                        CategoryFilter = category
+                    })
+                    .ToList()
             };
         }
 
@@ -739,6 +960,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         {
             ScoreLabel = scoreLabel;
             ScoreValue = Math.Max(0, Math.Min(100, scoreValue));
+            ScoreText = ScoreValue.ToString(CultureInfo.InvariantCulture) + "%";
             DetailText = detailText;
             AccentBrush = accentBrush;
         }
@@ -746,6 +968,8 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         public string ScoreLabel { get; }
 
         public int ScoreValue { get; }
+
+        public string ScoreText { get; }
 
         public string DetailText { get; }
 
@@ -805,6 +1029,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             Severity = issue.Severity.ToString();
             Title = issue.Title;
             Category = issue.Category;
+            ElementIdValue = issue.ElementId;
             ElementId = issue.ElementId.ToString(CultureInfo.InvariantCulture);
             Discipline = issue.AssignedDiscipline.ToString();
             ActionText = issue.FixSuggestion ?? "Review";
@@ -815,6 +1040,8 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         public string Title { get; }
 
         public string Category { get; }
+
+        public long ElementIdValue { get; }
 
         public string ElementId { get; }
 

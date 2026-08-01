@@ -1,5 +1,8 @@
 using Autodesk.Revit.DB;
 using BimQaQc.Core.Contracts;
+using BimQaQc.Infrastructure.Persistence;
+using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace BimQaQc.RevitAddin.RevitServices
 {
@@ -8,15 +11,18 @@ namespace BimQaQc.RevitAddin.RevitServices
         private RevitDocumentContext(Document document)
         {
             Document = document;
-            ProjectName = string.IsNullOrWhiteSpace(document.Title) ? "Untitled Project" : document.Title;
+            ProjectName = ResolveProjectName(document);
             FilePath = document.PathName ?? string.Empty;
             FileName = string.IsNullOrWhiteSpace(document.PathName)
-                ? ProjectName
+                ? ResolveModelName(document, ProjectName)
                 : System.IO.Path.GetFileName(document.PathName);
             var projectInformationUniqueId = document.ProjectInformation?.UniqueId;
-            ProjectGuid = string.IsNullOrWhiteSpace(projectInformationUniqueId)
-                ? ProjectName
-                : projectInformationUniqueId!;
+            ProjectGuid = ProjectHistoryKey.Create(
+                FilePath,
+                projectInformationUniqueId,
+                ProjectName,
+                FileName,
+                RuntimeHelpers.GetHashCode(document).ToString(CultureInfo.InvariantCulture));
             RevitVersion = document.Application?.VersionNumber ?? string.Empty;
             IsWorkshared = document.IsWorkshared;
         }
@@ -48,6 +54,43 @@ namespace BimQaQc.RevitAddin.RevitServices
             }
 
             return OperationResult<RevitDocumentContext>.Ok(new RevitDocumentContext(document));
+        }
+
+        private static string ResolveProjectName(Document document)
+        {
+            var projectInformationName = document.ProjectInformation?.Name;
+            if (!string.IsNullOrWhiteSpace(projectInformationName) && !IsPlaceholderProjectName(projectInformationName!))
+            {
+                return projectInformationName!;
+            }
+
+            if (!string.IsNullOrWhiteSpace(document.Title) && !IsPlaceholderProjectName(document.Title))
+            {
+                return document.Title;
+            }
+
+            if (!string.IsNullOrWhiteSpace(document.PathName))
+            {
+                return System.IO.Path.GetFileNameWithoutExtension(document.PathName);
+            }
+
+            return "Untitled Project";
+        }
+
+        private static bool IsPlaceholderProjectName(string projectName)
+        {
+            return string.Equals(projectName.Trim(), "Project Name", System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string ResolveModelName(Document document, string projectName)
+        {
+            if (!string.IsNullOrWhiteSpace(document.Title) &&
+                !string.Equals(document.Title, projectName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return document.Title;
+            }
+
+            return "Unsaved Model";
         }
     }
 }

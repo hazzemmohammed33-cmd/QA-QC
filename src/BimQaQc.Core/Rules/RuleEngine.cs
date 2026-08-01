@@ -25,7 +25,7 @@ namespace BimQaQc.Core.Rules
                         continue;
                     }
 
-                    foreach (var definition in profile.Rules.Where(rule => CategoryMatches(rule, snapshot)))
+                    foreach (var definition in profile.Rules.Where(rule => rule.IsEnabled && CategoryMatches(rule, snapshot)))
                     {
                         var strategy = RuleFactory.Create(definition.Operator);
                         issues.AddRange(strategy.Evaluate(snapshot, definition));

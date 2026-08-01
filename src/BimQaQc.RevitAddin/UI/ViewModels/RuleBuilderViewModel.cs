@@ -27,6 +27,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         private QaProfile? _selectedProfile;
         private RuleDefinition? _selectedRule;
         private string _ruleName = string.Empty;
+        private bool _isRuleEnabled = true;
         private string _categoryFilter = string.Empty;
         private string _parameterName = string.Empty;
         private RuleOperator _selectedOperator = RuleOperator.NotEmpty;
@@ -147,6 +148,12 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         {
             get => _ruleName;
             set => SetDraftValue(ref _ruleName, value ?? string.Empty);
+        }
+
+        public bool IsRuleEnabled
+        {
+            get => _isRuleEnabled;
+            set => SetDraftValue(ref _isRuleEnabled, value);
         }
 
         public string CategoryFilter
@@ -528,6 +535,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         private void ApplyRuleToDraft(RuleDefinition? rule)
         {
             _ruleName = rule?.Name ?? string.Empty;
+            _isRuleEnabled = rule?.IsEnabled ?? true;
             _categoryFilter = rule?.CategoryFilter ?? string.Empty;
             _parameterName = rule?.ParameterName ?? string.Empty;
             _selectedOperator = rule?.Operator ?? RuleOperator.NotEmpty;
@@ -539,6 +547,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
             _selectedDiscipline = rule?.AssignedDiscipline ?? IssueDiscipline.Architecture;
 
             OnPropertyChanged(nameof(RuleName));
+            OnPropertyChanged(nameof(IsRuleEnabled));
             OnPropertyChanged(nameof(CategoryFilter));
             OnPropertyChanged(nameof(ParameterName));
             OnPropertyChanged(nameof(SelectedOperator));
@@ -566,6 +575,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
                     ? BuildRuleId(RuleName)
                     : SelectedRule.Id,
                 Name = RuleName?.Trim() ?? string.Empty,
+                IsEnabled = IsRuleEnabled,
                 CategoryFilter = CategoryFilter?.Trim() ?? string.Empty,
                 ParameterName = ParameterName?.Trim() ?? string.Empty,
                 Operator = SelectedOperator,
@@ -582,6 +592,7 @@ namespace BimQaQc.RevitAddin.UI.ViewModels
         {
             target.Id = source.Id;
             target.Name = source.Name;
+            target.IsEnabled = source.IsEnabled;
             target.CategoryFilter = source.CategoryFilter;
             target.ParameterName = source.ParameterName;
             target.Operator = source.Operator;

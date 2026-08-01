@@ -157,6 +157,7 @@
     {
       "id": "gen-workset-required",
       "name": "Workset required",
+      "isEnabled": false,
       "categoryFilter": "Model Elements",
       "parameterName": "Workset",
       "operator": "NotEmpty",

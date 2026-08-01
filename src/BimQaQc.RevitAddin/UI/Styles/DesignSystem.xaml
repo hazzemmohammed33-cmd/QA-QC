@@ -3,6 +3,8 @@
     <Color x:Key="PrimaryColor">#0696D7</Color>
     <Color x:Key="PrimaryContainerColor">#007CB3</Color>
     <Color x:Key="SurfaceColor">#F6FAFF</Color>
+    <Color x:Key="SurfaceContainerLowColor">#F0F4FA</Color>
+    <Color x:Key="SecondaryContainerColor">#CFE6F2</Color>
     <Color x:Key="OnSurfaceColor">#171C20</Color>
     <Color x:Key="OnSurfaceVariantColor">#3F4850</Color>
     <Color x:Key="ErrorColor">#BA1A1A</Color>
@@ -14,6 +16,8 @@
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource PrimaryColor}" />
     <SolidColorBrush x:Key="PrimaryContainerBrush" Color="{StaticResource PrimaryContainerColor}" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceContainerLowBrush" Color="{StaticResource SurfaceContainerLowColor}" />
+    <SolidColorBrush x:Key="SecondaryContainerBrush" Color="{StaticResource SecondaryContainerColor}" />
     <SolidColorBrush x:Key="OnSurfaceBrush" Color="{StaticResource OnSurfaceColor}" />
     <SolidColorBrush x:Key="OnSurfaceVariantBrush" Color="{StaticResource OnSurfaceVariantColor}" />
     <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />

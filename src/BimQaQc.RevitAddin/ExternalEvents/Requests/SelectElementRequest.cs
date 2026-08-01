@@ -23,7 +23,7 @@ namespace BimQaQc.RevitAddin.ExternalEvents.Requests
             var id = new ElementId(ElementId);
             var result = new ElementNavigator().SelectElement(uiapp.ActiveUIDocument, id);
             sendResponse(result.Success
-                ? RevitRequestResponse.Completed(Name, "Element selected.", ElementId)
+                ? RevitRequestResponse.Completed(Name, "Element selected. Use Zoom to bring it into view if it is not visible.", ElementId)
                 : RevitRequestResponse.Failed(Name, result.Message ?? "This element no longer exists in the model.", ElementId));
         }
     }

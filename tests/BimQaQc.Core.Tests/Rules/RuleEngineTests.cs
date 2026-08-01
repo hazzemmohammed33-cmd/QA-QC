@@ -94,5 +94,36 @@ namespace BimQaQc.Core.Tests.Rules
 
             second.Issues[0].Fingerprint.Should().Be(first.Issues[0].Fingerprint);
         }
+
+        [Fact]
+        public void Evaluate_SkipsDisabledRules()
+        {
+            var profile = new QaProfile
+            {
+                Id = "profile",
+                Name = "Profile",
+                Rules = new List<RuleDefinition>
+                {
+                    new RuleDefinition
+                    {
+                        Id = "noisy-workset-rule",
+                        Name = "Workset required",
+                        CategoryFilter = "Model Elements",
+                        ParameterName = "Workset",
+                        Operator = RuleOperator.NotEmpty,
+                        Severity = IssueSeverity.Info,
+                        Message = "Workset is required.",
+                        AssignedDiscipline = IssueDiscipline.BimCoordination,
+                        IsEnabled = false
+                    }
+                }
+            };
+
+            var snapshot = RuleTestData.Snapshot("Doors");
+
+            var result = new RuleEngine().Evaluate(profile, new[] { snapshot });
+
+            result.Issues.Should().BeEmpty();
+        }
     }
 }

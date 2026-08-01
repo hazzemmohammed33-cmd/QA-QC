@@ -33,6 +33,7 @@
     {
       "id": "coord-workset-model-elements",
       "name": "Model element workset required",
+      "isEnabled": false,
       "categoryFilter": "Model Elements",
       "parameterName": "Workset",
       "operator": "NotEmpty",

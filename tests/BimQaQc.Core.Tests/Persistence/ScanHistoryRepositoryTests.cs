@@ -45,6 +45,20 @@ namespace BimQaQc.Core.Tests.Persistence
             latest!.ScanId.Should().Be("new");
         }
 
+        [Fact]
+        public void LoadLatest_WithProfileIdReturnsNewestScanForThatProfile()
+        {
+            var repository = new ScanHistoryRepository(_rootPath);
+            repository.Save("project-guid", "Hospital Tower", CreateScan("general-old", new DateTime(2026, 7, 7, 8, 0, 0, DateTimeKind.Utc), 75, "general-model-qa"));
+            repository.Save("project-guid", "Hospital Tower", CreateScan("coordination-newer", new DateTime(2026, 7, 7, 9, 0, 0, DateTimeKind.Utc), 66, "coordination-qa"));
+            repository.Save("project-guid", "Hospital Tower", CreateScan("general-new", new DateTime(2026, 7, 7, 10, 0, 0, DateTimeKind.Utc), 88, "general-model-qa"));
+
+            var latest = repository.LoadLatest("project-guid", "coordination-qa");
+
+            latest.Should().NotBeNull();
+            latest!.ScanId.Should().Be("coordination-newer");
+        }
+
         public void Dispose()
         {
             if (Directory.Exists(_rootPath))
@@ -53,14 +67,14 @@ namespace BimQaQc.Core.Tests.Persistence
             }
         }
 
-        private static ScanResult CreateScan(string scanId, DateTime timestamp, int score)
+        private static ScanResult CreateScan(string scanId, DateTime timestamp, int score, string profileId = "general-model-qa")
         {
             return new ScanResult
             {
                 ScanId = scanId,
                 TimestampUtc = timestamp,
-                ProfileId = "general-model-qa",
-                ProfileName = "General Model QA",
+                ProfileId = profileId,
+                ProfileName = profileId == "coordination-qa" ? "Coordination QA" : "General Model QA",
                 HealthScore = new ModelHealthScore { OverallScore = score },
                 Issues =
                 {

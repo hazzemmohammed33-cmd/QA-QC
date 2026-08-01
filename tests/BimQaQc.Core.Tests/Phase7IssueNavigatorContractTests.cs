@@ -76,26 +76,22 @@ namespace BimQaQc.Core.Tests
             text.Should().Contain("SelectedSeverity");
             text.Should().Contain("SelectedStatus");
             text.Should().Contain("SelectedCategory");
-            text.Should().Contain("SelectedDiscipline");
             text.Should().Contain("SearchText");
-            text.Should().Contain("Clear Filters");
-            text.Should().Contain("Severity");
-            text.Should().Contain("Title");
-            text.Should().Contain("Category");
+            text.Should().Contain("IssueSeveritySections");
+            text.Should().Contain("Only fixable");
+            text.Should().Contain("Collapse All");
+            text.Should().Contain("ToggleIssueGroupCommand");
+            text.Should().Contain("SelectIssueCommand");
             text.Should().Contain("Element ID");
-            text.Should().Contain("Parameter");
-            text.Should().Contain("Status");
-            text.Should().Contain("Discipline");
-            text.Should().Contain("Actions");
+            text.Should().Contain("Unique ID");
+            text.Should().Contain("Action");
             text.Should().Contain("SelectElementCommand");
             text.Should().Contain("ZoomToElementCommand");
-            text.Should().Contain("CopyElementIdCommand");
-            text.Should().Contain("#F9FAFB");
-            text.Should().Contain("#E6F4FA");
+            text.Should().Contain("#F1F5F9");
+            text.Should().Contain("#E2E8F0");
             text.Should().Contain("IssueDetailPanel");
-            text.Should().Contain("Select All");
-            text.Should().Contain("Apply Auto-Fix");
-            text.Should().Contain("Export Selection");
+            text.Should().Contain("FooterStatusText");
+            text.Should().NotContain("<DataGrid");
         }
 
         [Fact]
@@ -106,17 +102,16 @@ namespace BimQaQc.Core.Tests
             text.Should().Contain("Title");
             text.Should().Contain("Message");
             text.Should().Contain("FixSuggestion");
-            text.Should().Contain("ElementId");
-            text.Should().Contain("UniqueId");
+            text.Should().Contain("Element ID");
+            text.Should().Contain("Unique ID");
             text.Should().Contain("Category");
             text.Should().Contain("Family");
             text.Should().Contain("Type");
             text.Should().Contain("Level");
-            text.Should().Contain("Workset");
             text.Should().Contain("RuleId");
             text.Should().Contain("ChangeStatusCommand");
-            text.Should().Contain("NoteText");
-            text.Should().Contain("AddNoteCommand");
+            text.Should().Contain("IsolateElementCommand");
+            text.Should().Contain("ApplyAutoFixCommand");
         }
 
         [Fact]

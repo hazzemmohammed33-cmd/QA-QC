@@ -3,6 +3,7 @@ using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using BimQaQc.RevitAddin.Diagnostics;
+using BimQaQc.RevitAddin.RevitServices;
 using BimQaQc.RevitAddin.UI;
 
 namespace BimQaQc.RevitAddin.Commands
@@ -31,7 +32,18 @@ namespace BimQaQc.RevitAddin.Commands
 
             try
             {
-                InspectorWindowHost.ShowOrActivate(uiapp.MainWindowHandle);
+                var context = RevitDocumentContext.Create(doc);
+                if (!context.Success)
+                {
+                    message = context.Message ?? "Open a project before opening BIM QA/QC Inspector.";
+                    return Result.Cancelled;
+                }
+
+                InspectorWindowHost.ShowOrActivate(
+                    uiapp.MainWindowHandle,
+                    context.Value!.ProjectName,
+                    context.Value!.FileName,
+                    context.Value!.ProjectGuid);
                 return Result.Succeeded;
             }
             catch (Exception exception)

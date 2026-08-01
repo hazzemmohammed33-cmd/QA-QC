@@ -8,24 +8,56 @@
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
         <Style x:Key="FilterComboStyle" TargetType="ComboBox">
-            <Setter Property="Height" Value="30" />
-            <Setter Property="MinWidth" Value="104" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="MinWidth" Value="112" />
             <Setter Property="Margin" Value="8,0,0,0" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="{StaticResource OutlineVariantBrush}" />
         </Style>
 
-        <Style x:Key="IssueTableText" TargetType="TextBlock" BasedOn="{StaticResource TableDataText}">
+        <Style x:Key="FlatIconText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
 
-        <Style x:Key="IssueActionButtonStyle" TargetType="Button">
-            <Setter Property="Width" Value="30" />
-            <Setter Property="Height" Value="24" />
-            <Setter Property="Margin" Value="0,0,4,0" />
+        <Style x:Key="ElementRowButtonStyle" TargetType="Button">
             <Setter Property="Padding" Value="0" />
-            <Setter Property="FontSize" Value="10" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F1F5F9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#E2E8F0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SmallIconActionButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource OnSurfaceVariantBrush}" />
+            <Setter Property="ToolTip" Value="Select in Revit" />
         </Style>
     </UserControl.Resources>
 
@@ -33,223 +65,374 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="32" />
         </Grid.RowDefinitions>
 
         <Border Background="White"
                 BorderBrush="{StaticResource OutlineVariantBrush}"
                 BorderThickness="0,0,0,1"
-                Padding="12,10">
+                Padding="8">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="320" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <ComboBox ItemsSource="{Binding SeverityOptions}"
+                <Grid Height="32">
+                    <TextBox Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Padding="30,5,8,5"
+                             FontSize="13"
+                             VerticalContentAlignment="Center"
+                             Background="White"
+                             BorderBrush="{StaticResource OutlineVariantBrush}" />
+                    <TextBlock Text="&#xE721;"
+                               Style="{StaticResource FlatIconText}"
+                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                               HorizontalAlignment="Left"
+                               Margin="10,0,0,0"
+                               IsHitTestVisible="False" />
+                    <TextBlock Text="Search issues..."
+                               Margin="32,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                               FontSize="13"
+                               Visibility="{Binding SearchPlaceholderVisibility}"
+                               IsHitTestVisible="False" />
+                </Grid>
+
+                <ComboBox Grid.Column="1"
+                          ItemsSource="{Binding SeverityOptions}"
                           SelectedItem="{Binding SelectedSeverity, Mode=TwoWay}"
                           Style="{StaticResource FilterComboStyle}"
-                          Margin="0"
                           AutomationProperties.Name="Severity" />
-                <ComboBox Grid.Column="1"
+                <ComboBox Grid.Column="2"
                           ItemsSource="{Binding StatusOptions}"
                           SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
                           Style="{StaticResource FilterComboStyle}"
                           AutomationProperties.Name="Status" />
-                <ComboBox Grid.Column="2"
+                <ComboBox Grid.Column="3"
                           ItemsSource="{Binding CategoryOptions}"
                           SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
                           Style="{StaticResource FilterComboStyle}"
                           AutomationProperties.Name="Category" />
-                <ComboBox Grid.Column="3"
-                          ItemsSource="{Binding DisciplineOptions}"
-                          SelectedItem="{Binding SelectedDiscipline, Mode=TwoWay}"
-                          Style="{StaticResource FilterComboStyle}"
-                          AutomationProperties.Name="Discipline" />
-                <TextBox Grid.Column="4"
-                         Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         Height="30"
-                         Margin="8,0,0,0"
-                         Padding="8,5"
-                         FontSize="12"
-                         VerticalContentAlignment="Center"
-                         ToolTip="Search issues" />
-                <Button Grid.Column="5"
-                        Content="Clear Filters"
-                        Command="{Binding ClearFiltersCommand}"
-                        Margin="8,0,0,0"
-                        MinWidth="96" />
+
+                <CheckBox Grid.Column="5"
+                          Content="Only fixable"
+                          IsChecked="{Binding OnlyFixable, Mode=TwoWay}"
+                          VerticalAlignment="Center"
+                          Margin="12,0,8,0"
+                          FontSize="13" />
+                <Button Grid.Column="6"
+                        Command="{Binding CollapseAllCommand}"
+                        Height="32"
+                        MinWidth="112"
+                        Padding="10,0"
+                        ToolTip="Collapse all issue groups">
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="&#xE70D;"
+                                   Style="{StaticResource FlatIconText}"
+                                   Margin="0,0,6,0" />
+                        <TextBlock Text="Collapse All"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="400" />
             </Grid.ColumnDefinitions>
 
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+            <ScrollViewer Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="8"
+                          Background="{StaticResource SurfaceBrush}">
+                <ItemsControl ItemsSource="{Binding IssueSeveritySections}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White"
+                                    BorderBrush="{Binding BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
 
-                <Border Margin="12,10,12,8"
-                        Padding="10"
-                        Background="{StaticResource SurfaceContainerBrush}"
-                        BorderBrush="{StaticResource OutlineVariantBrush}"
-                        BorderThickness="1"
-                        CornerRadius="4">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                                    <Button Command="{Binding DataContext.ToggleSeveritySectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="0"
+                                            BorderThickness="0"
+                                            Background="Transparent"
+                                            HorizontalContentAlignment="Stretch">
+                                        <Border Background="{Binding HeaderBackground}"
+                                                BorderBrush="{Binding BorderBrush}"
+                                                BorderThickness="0,0,0,1"
+                                                Padding="12,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="{Binding StateMessage}"
-                                   Style="{StaticResource BodySmText}"
-                                   Foreground="{StaticResource OnSurfaceVariantBrush}" />
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding VisibleIssueCount, StringFormat={}{0} visible}"
-                                   Style="{StaticResource TableDataText}"
-                                   Foreground="{StaticResource OutlineBrush}" />
-                    </Grid>
-                </Border>
+                                                <Border Width="20"
+                                                        Height="20"
+                                                        BorderBrush="{Binding AccentBrush}"
+                                                        BorderThickness="1.5"
+                                                        CornerRadius="10"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding IconGlyph}"
+                                                               Foreground="{Binding AccentBrush}"
+                                                               FontSize="13"
+                                                               FontWeight="Bold"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center" />
+                                                </Border>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Title}"
+                                                           Margin="10,0,8,0"
+                                                           Style="{StaticResource HeaderSectionText}"
+                                                           FontWeight="Bold"
+                                                           Foreground="{Binding TitleBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <Border Grid.Column="2"
+                                                        Background="{Binding AccentBrush}"
+                                                        CornerRadius="10"
+                                                        Padding="7,2"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Count}"
+                                                               FontSize="10"
+                                                               FontWeight="Bold"
+                                                               Foreground="White" />
+                                                </Border>
+                                                <TextBlock Grid.Column="4"
+                                                           Text="{Binding ExpandGlyph}"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontSize="14"
+                                                           Foreground="{Binding AccentBrush}"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                    </Button>
 
-                <DataGrid Grid.Row="1"
-                          ItemsSource="{Binding FilteredIssues}"
-                          SelectedItem="{Binding SelectedIssue, Mode=TwoWay}"
-                          AutoGenerateColumns="False"
-                          CanUserAddRows="False"
-                          CanUserDeleteRows="False"
-                          IsReadOnly="True"
-                          HeadersVisibility="Column"
-                          GridLinesVisibility="Horizontal"
-                          RowHeaderWidth="0"
-                          AlternationCount="2"
-                          AlternatingRowBackground="#F9FAFB"
-                          Background="White"
-                          BorderBrush="{StaticResource OutlineVariantBrush}"
-                          BorderThickness="1"
-                          Margin="12,0,12,12"
-                          FontSize="11">
-                    <DataGrid.Resources>
-                        <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="FontSize" Value="10" />
-                            <Setter Property="FontWeight" Value="Bold" />
-                            <Setter Property="Foreground" Value="{StaticResource OutlineBrush}" />
-                            <Setter Property="Padding" Value="8,6" />
-                            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-                        </Style>
-                        <Style TargetType="DataGridRow">
-                            <Setter Property="MinHeight" Value="30" />
-                            <Setter Property="Background" Value="White" />
-                            <Style.Triggers>
-                                <Trigger Property="AlternationIndex" Value="1">
-                                    <Setter Property="Background" Value="#F9FAFB" />
-                                </Trigger>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#E6F4FA" />
-                                </Trigger>
-                                <DataTrigger Binding="{Binding IsStale}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DataGrid.Resources>
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Severity" Width="72">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Border Padding="5,2"
-                                            CornerRadius="3"
-                                            Background="{StaticResource SurfaceContainerBrush}">
-                                        <TextBlock Text="{Binding Severity}"
-                                                   Style="{StaticResource TableDataText}"
-                                                   FontWeight="SemiBold" />
-                                    </Border>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="2*" />
-                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="120" />
-                        <DataGridTextColumn Header="Element ID" Binding="{Binding ElementIdText}" Width="88" />
-                        <DataGridTextColumn Header="Parameter" Binding="{Binding ParameterName}" Width="110" />
-                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="92" />
-                        <DataGridTextColumn Header="Discipline" Binding="{Binding Discipline}" Width="120" />
-                        <DataGridTemplateColumn Header="Actions" Width="112">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Content="S"
-                                                ToolTip="Select"
-                                                Command="{Binding DataContext.SelectElementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource IssueActionButtonStyle}" />
-                                        <Button Content="Z"
-                                                ToolTip="Zoom"
-                                                Command="{Binding DataContext.ZoomToElementCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource IssueActionButtonStyle}" />
-                                        <Button Content="ID"
-                                                ToolTip="Copy ID"
-                                                Command="{Binding DataContext.CopyElementIdCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource IssueActionButtonStyle}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
+                                    <ItemsControl Grid.Row="1"
+                                                  ItemsSource="{Binding Groups}"
+                                                  Visibility="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{StaticResource OutlineVariantBrush}"
+                                                        BorderThickness="0,0,0,1">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+
+                                                        <Button Command="{Binding DataContext.ToggleIssueGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                Style="{StaticResource ElementRowButtonStyle}">
+                                                            <Border Background="{StaticResource SurfaceContainerBrush}"
+                                                                    Padding="12,8">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="Auto" />
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <TextBlock Text="{Binding ExpandGlyph}"
+                                                                               FontFamily="Segoe MDL2 Assets"
+                                                                               FontSize="13"
+                                                                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                                               VerticalAlignment="Center"
+                                                                               Margin="0,0,12,0" />
+                                                                    <StackPanel Grid.Column="1">
+                                                                        <TextBlock Text="{Binding Title}"
+                                                                                   FontSize="13"
+                                                                                   FontWeight="SemiBold"
+                                                                                   Foreground="{StaticResource OnSurfaceBrush}"
+                                                                                   TextTrimming="CharacterEllipsis" />
+                                                                        <TextBlock Text="{Binding RuleId}"
+                                                                                   Margin="0,2,0,0"
+                                                                                   FontFamily="Consolas"
+                                                                                   FontSize="11"
+                                                                                   Foreground="{StaticResource OnSurfaceVariantBrush}" />
+                                                                    </StackPanel>
+                                                                    <TextBlock Grid.Column="2"
+                                                                               Text="{Binding ElementCountText}"
+                                                                               FontSize="13"
+                                                                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                                               VerticalAlignment="Center"
+                                                                               Margin="16,0,0,0" />
+                                                                </Grid>
+                                                            </Border>
+                                                        </Button>
+
+                                                        <Border Grid.Row="1"
+                                                                Background="White"
+                                                                Visibility="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                            <Grid>
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition Height="28" />
+                                                                    <RowDefinition Height="Auto" />
+                                                                </Grid.RowDefinitions>
+                                                                <Grid Background="{StaticResource SurfaceContainerLowBrush}">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="150" />
+                                                                        <ColumnDefinition Width="*" />
+                                                                        <ColumnDefinition Width="92" />
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Text="Element ID"
+                                                                               Margin="16,0,0,0"
+                                                                               Style="{StaticResource TableDataText}"
+                                                                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                                               VerticalAlignment="Center" />
+                                                                    <TextBlock Grid.Column="1"
+                                                                               Text="Unique ID"
+                                                                               Style="{StaticResource TableDataText}"
+                                                                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                                               VerticalAlignment="Center" />
+                                                                    <TextBlock Grid.Column="2"
+                                                                               Text="Action"
+                                                                               Style="{StaticResource TableDataText}"
+                                                                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                                               HorizontalAlignment="Center"
+                                                                               VerticalAlignment="Center" />
+                                                                </Grid>
+
+                                                                <ItemsControl Grid.Row="1"
+                                                                              ItemsSource="{Binding Elements}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+                                                                            <Border BorderBrush="{StaticResource OutlineVariantBrush}"
+                                                                                    BorderThickness="0,1,0,0">
+                                                                                <Grid MinHeight="32">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="150" />
+                                                                                        <ColumnDefinition Width="*" />
+                                                                                        <ColumnDefinition Width="92" />
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <Button Grid.ColumnSpan="2"
+                                                                                            Command="{Binding DataContext.SelectIssueCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                            CommandParameter="{Binding}"
+                                                                                            Style="{StaticResource ElementRowButtonStyle}">
+                                                                                        <Grid>
+                                                                                            <Grid.ColumnDefinitions>
+                                                                                                <ColumnDefinition Width="150" />
+                                                                                                <ColumnDefinition Width="*" />
+                                                                                            </Grid.ColumnDefinitions>
+                                                                                            <TextBlock Text="{Binding ElementIdText}"
+                                                                                                       Margin="16,0,0,0"
+                                                                                                       FontFamily="Consolas"
+                                                                                                       FontSize="12"
+                                                                                                       Foreground="{StaticResource OnSurfaceBrush}"
+                                                                                                       VerticalAlignment="Center" />
+                                                                                            <TextBlock Grid.Column="1"
+                                                                                                       Text="{Binding UniqueId}"
+                                                                                                       FontFamily="Consolas"
+                                                                                                       FontSize="11"
+                                                                                                       Foreground="{StaticResource OnSurfaceVariantBrush}"
+                                                                                                       TextTrimming="CharacterEllipsis"
+                                                                                                       VerticalAlignment="Center" />
+                                                                                        </Grid>
+                                                                                    </Button>
+                                                                                    <StackPanel Grid.Column="2"
+                                                                                                Orientation="Horizontal"
+                                                                                                HorizontalAlignment="Center"
+                                                                                                VerticalAlignment="Center">
+                                                                                        <Button Command="{Binding DataContext.SelectElementCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                                CommandParameter="{Binding}"
+                                                                                                Style="{StaticResource SmallIconActionButtonStyle}"
+                                                                                                ToolTip="Select in Revit">
+                                                                                            <TextBlock Text="&#xE8B3;"
+                                                                                                       Style="{StaticResource FlatIconText}" />
+                                                                                        </Button>
+                                                                                        <Button Command="{Binding DataContext.ZoomToElementCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                                CommandParameter="{Binding}"
+                                                                                                Style="{StaticResource SmallIconActionButtonStyle}"
+                                                                                                ToolTip="Zoom to element">
+                                                                                            <TextBlock Text="&#xE8A3;"
+                                                                                                       Style="{StaticResource FlatIconText}" />
+                                                                                        </Button>
+                                                                                    </StackPanel>
+                                                                                </Grid>
+                                                                            </Border>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </Grid>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
 
             <ui:IssueDetailPanel Grid.Column="1" />
         </Grid>
 
         <Border Grid.Row="2"
-                Background="White"
+                Background="{StaticResource SurfaceContainerLowBrush}"
                 BorderBrush="{StaticResource OutlineVariantBrush}"
                 BorderThickness="0,1,0,0"
-                Padding="12,8">
+                Padding="8,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-
-                <TextBlock Text="{Binding TotalIssueCount, StringFormat={}{0} Issues Found}"
+                <TextBlock Text="{Binding FooterStatusText}"
                            Style="{StaticResource TableDataText}"
-                           Foreground="{StaticResource OutlineBrush}"
+                           Foreground="{StaticResource OnSurfaceVariantBrush}"
                            VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1"
-                            Orientation="Horizontal">
-                    <Button Content="Select All"
-                            Command="{Binding SelectAllCommand}"
-                            MinWidth="84"
-                            Margin="0,0,8,0" />
-                    <Button Content="Apply Auto-Fix"
-                            Command="{Binding ApplyAutoFixCommand}"
-                            MinWidth="112"
-                            Margin="0,0,8,0"
-                            Style="{StaticResource PrimaryButtonStyle}" />
-                    <Button Content="Export Selection"
-                            Command="{Binding ExportSelectionCommand}"
-                            MinWidth="116"
-                            Margin="0,0,8,0" />
-                    <Button Content="CSV"
-                            Command="{Binding DataContext.ExportReportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="CSV"
-                            MinWidth="56"
-                            Margin="0,0,8,0" />
-                    <Button Content="HTML"
-                            Command="{Binding DataContext.ExportReportCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="HTML"
-                            MinWidth="64" />
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Button Content="&#xE76B;"
+                            FontFamily="Segoe MDL2 Assets"
+                            Width="26"
+                            Height="24"
+                            Padding="0"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Foreground="{StaticResource OnSurfaceVariantBrush}"
+                            IsEnabled="False" />
+                    <TextBlock Text="Page 1 of 1"
+                               Margin="8,0"
+                               Style="{StaticResource TableDataText}"
+                               Foreground="{StaticResource OnSurfaceVariantBrush}"
+                               VerticalAlignment="Center" />
+                    <Button Content="&#xE76C;"
+                            FontFamily="Segoe MDL2 Assets"
+                            Width="26"
+                            Height="24"
+                            Padding="0"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            Foreground="{StaticResource OnSurfaceVariantBrush}"
+                            IsEnabled="False" />
                 </StackPanel>
             </Grid>
         </Border>

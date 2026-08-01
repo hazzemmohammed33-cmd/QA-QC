@@ -23,7 +23,7 @@
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"
                       Stretch="None" />
-                <TextBlock Text="{Binding ScoreValue, StringFormat={}{0}%}"
+                <TextBlock Text="{Binding ScoreText}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            FontSize="14"

@@ -25,6 +25,28 @@
             <Setter Property="BorderThickness" Value="0,0,0,1" />
             <Setter Property="Padding" Value="8,7" />
             <Setter Property="Background" Value="White" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SurfaceContainerBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="IssueRowButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </UserControl.Resources>
 
@@ -46,9 +68,7 @@
 
                 <StackPanel Orientation="Horizontal"
                             VerticalAlignment="Center">
-                    <TextBlock Text="{Binding ProjectTitle}"
-                               Style="{StaticResource HeaderSectionText}" />
-                    <Border Margin="12,0,0,0"
+                    <Border Margin="0"
                             Padding="8,4"
                             BorderBrush="{StaticResource OutlineVariantBrush}"
                             BorderThickness="1"
@@ -182,7 +202,7 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="Before / After"
+                            <TextBlock Text="Scan Comparison"
                                        Style="{StaticResource HeaderSectionText}" />
                             <UniformGrid Grid.Row="1"
                                          Columns="6"
@@ -325,7 +345,6 @@
                                     <ColumnDefinition Width="150" />
                                     <ColumnDefinition Width="100" />
                                     <ColumnDefinition Width="140" />
-                                    <ColumnDefinition Width="120" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="Severity"
                                            Margin="8,7"
@@ -346,50 +365,46 @@
                                            Text="Discipline"
                                            Margin="8,7"
                                            Style="{StaticResource TableHeaderText}" />
-                                <TextBlock Grid.Column="5"
-                                           Text="Actions"
-                                           Margin="8,7"
-                                           Style="{StaticResource TableHeaderText}" />
                             </Grid>
 
                             <ItemsControl Grid.Row="2"
                                           ItemsSource="{Binding RecentCriticalIssues}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Style="{StaticResource IssueRowBorderStyle}">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="82" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="150" />
-                                                    <ColumnDefinition Width="100" />
-                                                    <ColumnDefinition Width="140" />
-                                                    <ColumnDefinition Width="120" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Severity}"
-                                                           Style="{StaticResource TableDataText}"
-                                                           FontWeight="SemiBold" />
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{Binding Title}"
-                                                           Style="{StaticResource TableDataText}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding Category}"
-                                                           Style="{StaticResource TableDataText}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="3"
-                                                           Text="{Binding ElementId}"
-                                                           Style="{StaticResource TableDataText}" />
-                                                <TextBlock Grid.Column="4"
-                                                           Text="{Binding Discipline}"
-                                                           Style="{StaticResource TableDataText}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Grid.Column="5"
-                                                           Text="{Binding ActionText}"
-                                                           Style="{StaticResource TableDataText}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </Grid>
-                                        </Border>
+                                        <Button Command="{Binding DataContext.SelectCriticalIssueCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource IssueRowButtonStyle}"
+                                                ToolTip="Select issue in Revit">
+                                            <Border Style="{StaticResource IssueRowBorderStyle}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="82" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="150" />
+                                                        <ColumnDefinition Width="100" />
+                                                        <ColumnDefinition Width="140" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Severity}"
+                                                               Style="{StaticResource TableDataText}"
+                                                               FontWeight="SemiBold" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Title}"
+                                                               Style="{StaticResource TableDataText}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding Category}"
+                                                               Style="{StaticResource TableDataText}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Column="3"
+                                                               Text="{Binding ElementId}"
+                                                               Style="{StaticResource TableDataText}" />
+                                                    <TextBlock Grid.Column="4"
+                                                               Text="{Binding Discipline}"
+                                                               Style="{StaticResource TableDataText}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </Grid>
+                                            </Border>
+                                        </Button>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
