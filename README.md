@@ -85,6 +85,12 @@ The add-in project resolves `RevitAPI.dll` and `RevitAPIUI.dll` from `C:\Program
 dotnet build .\BimQaQc.sln -c Release -p:RevitInstallDir="D:\Autodesk\Revit 2024\"
 ```
 
+Then stage that existing Release build without rebuilding against the default Revit path:
+
+```powershell
+powershell -File .\scripts\package-release.ps1 -Execute -SkipBuild
+```
+
 With Revit in the default location, build and stage the package from the repository root:
 
 ```powershell
