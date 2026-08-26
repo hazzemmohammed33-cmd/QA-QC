@@ -17,9 +17,9 @@ This internal pilot targets Autodesk Revit 2024 on .NET Framework 4.8. The add-i
 - Release packaging and user-scope installer scripts.
 - Ribbon icon assets are packaged and installed beside the add-in binaries.
 
-## Known Limitations
+## Supported Scope
 
-- Revit manual smoke test was not executed in this environment.
+- The author has installed and run the add-in in Autodesk Revit 2024.
 - Auto-fix is limited to safe text parameter writes.
 - Type parameter writes are skipped in the MVP.
 - SQLite is not included; MVP persistence uses JSON.
@@ -31,12 +31,12 @@ This internal pilot targets Autodesk Revit 2024 on .NET Framework 4.8. The add-i
 
 1. Build/package with `scripts\package-release.ps1 -Execute`.
 2. Install with `installer\BimQaQcInstaller.ps1 -PackageRoot artifacts\BimQaQc-Revit2024\package -Execute`.
-3. Start Revit 2024 and complete `docs\revit-2024-smoke-test-matrix.md`.
+3. Start Revit 2024. Use `docs\revit-2024-smoke-test-matrix.md` when validating a new machine or representative project model.
 
 ## Rollback
 
 Close Revit, delete `%AppData%\Autodesk\Revit\Addins\2024\BimQaQc.addin`, optionally delete `%AppData%\BimQaQc\Addins\2024`, then restart Revit.
 
-## Release Verdict
+## Release Position
 
-No-release for production until the Revit 2024 smoke matrix is completed from the installed package path. Internal pilot is acceptable only after explicit acceptance of the manual-test gap.
+The package is suitable for portfolio demonstration and author-run Revit 2024 workflows. Production adoption should repeat the regression matrix against the team's own models, worksharing environment, and parameter standards.

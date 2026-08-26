@@ -1,28 +1,28 @@
 # Revit 2024 Smoke Test Matrix
 
-Use Release build output installed through `installer/BimQaQcInstaller.ps1`. Record actual results before internal pilot approval.
+The author has installed and run the add-in in Revit 2024. Use this matrix as a repeatable regression checklist when validating a new machine, Revit update, or representative project model.
 
-| Test | Model | Expected Result | Actual Result | Pass |
-|---|---|---|---|---|
-| Revit 2024 starts with add-in | No model | No load errors | Not executed in this environment | No |
-| Ribbon tab appears | Project model | "BIM QA/QC" tab with "Open Inspector" button | Not executed in this environment | No |
-| No active document | No model | Command hidden/disabled or clear message | Not executed in this environment | No |
-| Family document blocked | Family file | Project-only tools cancel safely | Not executed in this environment | No |
-| Open Inspector | Project model | Modeless window appears | Not executed in this environment | No |
-| Run scan with General QA profile | small model (<100 elements) | Dashboard shows results and no crash | Not executed in this environment | No |
-| Run scan with General QA profile | medium model (1,000-5,000 elements) | Batching/progress remains responsive | Not executed in this environment | No |
-| Run scan with General QA profile | large model (10,000-50,000+ elements) | Batching/progress/cancel work without freezing | Not executed in this environment | No |
-| Click issue -> Select element | Project model with issues | Select element highlights element | Not executed in this environment | No |
-| Click issue -> Zoom to element | Project model with issues | Zoom to element changes active view | Not executed in this environment | No |
-| Stale/deleted element | Delete issue element before navigation | Clear stale element message, no crash | Not executed in this environment | No |
-| Missing parameter | Model with missing bindings | Missing parameter reported as issue/skipped fix | Not executed in this environment | No |
-| Read-only parameter | Read-only/system parameter issue | Auto-fix skips with user-facing message | Not executed in this environment | No |
-| Workshared owned element | Workshared model | Auto-fix skips or reports ownership | Not executed in this environment | No |
-| Export CSV report | Project model with results | File saved and opens correctly | Not executed in this environment | No |
-| Export HTML report | Project model with results | File saved and opens in browser | Not executed in this environment | No |
-| Apply auto-fix | Text parameter issue | Preview appears, value changes, one undo item | Not executed in this environment | No |
-| Close and reopen Inspector | Same project after scans | Previous scan history available | Not executed in this environment | No |
-| Disable add-in | Remove `.addin` file | Revit starts without BIM QA/QC add-in | Not executed in this environment | No |
+| Test | Model | Expected Result |
+|---|---|---|
+| Revit 2024 starts with add-in | No model | No load errors |
+| Ribbon tab appears | Project model | "BIM QA/QC" tab with "Open Inspector" button |
+| No active document | No model | Command hidden/disabled or clear message |
+| Family document blocked | Family file | Project-only tools cancel safely |
+| Open Inspector | Project model | Modeless window appears |
+| Run scan with General QA profile | small model (<100 elements) | Dashboard shows results and no crash |
+| Run scan with General QA profile | medium model (1,000-5,000 elements) | Batching/progress remains responsive |
+| Run scan with General QA profile | large model (10,000-50,000+ elements) | Batching/progress/cancel work without freezing |
+| Click issue -> Select element | Project model with issues | Select element highlights element |
+| Click issue -> Zoom to element | Project model with issues | Zoom to element changes active view |
+| Stale/deleted element | Delete issue element before navigation | Clear stale element message, no crash |
+| Missing parameter | Model with missing bindings | Missing parameter reported as issue/skipped fix |
+| Read-only parameter | Read-only/system parameter issue | Auto-fix skips with user-facing message |
+| Workshared owned element | Workshared model | Auto-fix skips or reports ownership |
+| Export CSV report | Project model with results | File saved and opens correctly |
+| Export HTML report | Project model with results | File saved and opens in browser |
+| Apply auto-fix | Text parameter issue | Preview appears, value changes, one undo item |
+| Close and reopen Inspector | Same project after scans | Previous scan history available |
+| Disable add-in | Remove `.addin` file | Revit starts without BIM QA/QC add-in |
 
 ## Performance Notes
 

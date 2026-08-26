@@ -26,7 +26,9 @@ namespace BimQaQc.Core.Tests
             text.Should().Contain("Failure/edge-case tests:");
             text.Should().Contain("Known limitations:");
             text.Should().Contain("Rollback steps:");
-            text.Should().Contain("No manual Revit smoke test executed in this environment");
+            text.Should().Contain("The packaged add-in was installed and launched successfully by the author");
+            text.Should().Contain("The author exercised the QA/QC workflow against a Revit model");
+            text.Should().NotContain("No manual Revit smoke test executed in this environment");
         }
 
         [Fact]

@@ -1,14 +1,12 @@
 # BIM QA/QC Inspector
 
-BIM QA/QC Inspector is a Revit 2024 add-in for turning repeatable model-review requirements into configurable checks. It scans Revit element data against JSON QA profiles, organizes the resulting issues, and gives reviewers a WPF workspace for model-health review, navigation, reporting, and carefully constrained fixes.
-
-> This repository is an internal-pilot codebase. The current implementation targets Autodesk Revit 2024 and .NET Framework 4.8; runtime installation and model scanning have not been independently verified from this repository audit.
+BIM QA/QC Inspector is an author-tested Revit 2024 add-in for turning repeatable model-review requirements into configurable checks. It scans Revit element data against JSON QA profiles, organizes the resulting issues, and gives reviewers a WPF workspace for model-health review, navigation, reporting, and carefully constrained fixes.
 
 ## The problem
 
 Manual BIM review is difficult to standardize: requirements are scattered across delivery documents, the same checks are repeated, and findings can be hard to trace across review cycles. This project separates reusable QA rules from the Revit-facing UI so teams can define profiles, scan element snapshots consistently, and preserve review results outside the model.
 
-## Verified capabilities
+## Core capabilities
 
 - Loads JSON profiles for General Model QA, Coordination QA, IFC Export QA, and Pre-Delivery QA.
 - Evaluates required values, naming and regular-expression formats, numeric ranges, and allowed values.
@@ -110,21 +108,14 @@ The installer places the manifest in `%AppData%\Autodesk\Revit\Addins\2024`, add
 
 The tracked [`src/BimQaQc.RevitAddin/Resources/BimQaQc.addin`](src/BimQaQc.RevitAddin/Resources/BimQaQc.addin) contains an author-machine Debug DLL path and is not portable. Use the generator, packaging, and installer scripts above for an AppData-targeted manifest.
 
-## Current status and limitations
+## Runtime validation and scope
 
-- The repository documentation describes an internal pilot and a Revit 2024 smoke-test matrix.
-- Compatibility beyond Revit 2024 is not established here.
-- The audit supporting this README did not execute Revit, install the add-in, scan a model, or run the test suite.
-- The fix workflow is deliberately constrained and preview-oriented; it is not a general-purpose model mutation engine.
-- No GitHub release asset or externally verified deployment is documented.
+The author has installed and run the packaged add-in inside Autodesk Revit 2024 and exercised the QA/QC workflow against a Revit model. The repository also records a successful Release build, 141 passing automated tests, package staging, and user-scope installation evidence in [`docs/phase-12-release-evidence.md`](docs/phase-12-release-evidence.md).
 
-## Roadmap and proof still needed
-
-- Run and publish a reproducible clean-machine build, install, and Revit 2024 smoke-test record.
-- Add anonymized ribbon, inspector, and issue-review visuals.
-- Add a non-sensitive sample scan result with matching HTML and CSV exports.
-- Record a concise install-to-first-scan walkthrough.
-- Publish a clear compatibility and support statement.
+- Supported runtime: Autodesk Revit 2024 on .NET Framework 4.8.
+- Compatibility with later Revit versions is not claimed by this release.
+- Safe fixes are deliberately previewed and limited to supported writable text-parameter changes.
+- The smoke-test matrix remains available as a repeatable regression checklist for new machines and representative project models.
 
 ## Author
 
